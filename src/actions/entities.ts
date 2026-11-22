@@ -16,6 +16,7 @@ import {
   organizationSchema,
 } from '@/lib/validations';
 import { generateDeterministicEmbedding } from '@/lib/embeddings';
+import { deleteR2Asset } from '@/lib/r2';
 
 // -----------------------------------------------------------------------------
 // 1. Projects Actions
@@ -27,6 +28,21 @@ export async function saveProjectAction(data: unknown) {
     let projectId = val.id;
 
     if (val.id) {
+      // If replacing image, delete old image from Cloudflare R2
+      const [existing] = await db
+        .select({ architectureImageUrl: schema.projects.architectureImageUrl })
+        .from(schema.projects)
+        .where(eq(schema.projects.id, val.id))
+        .limit(1);
+
+      if (
+        existing?.architectureImageUrl &&
+        val.architectureImageUrl &&
+        existing.architectureImageUrl !== val.architectureImageUrl
+      ) {
+        await deleteR2Asset(existing.architectureImageUrl);
+      }
+
       // Update
       const [updated] = await db
         .update(schema.projects)
@@ -101,6 +117,17 @@ export async function saveProjectAction(data: unknown) {
 
 export async function deleteProjectAction(id: string) {
   return authenticatedAction(projectSchema.pick({ id: true }), { id }, async (val) => {
+    // Delete attached image from Cloudflare R2 if present
+    const [existing] = await db
+      .select({ architectureImageUrl: schema.projects.architectureImageUrl })
+      .from(schema.projects)
+      .where(eq(schema.projects.id, val.id!))
+      .limit(1);
+
+    if (existing?.architectureImageUrl) {
+      await deleteR2Asset(existing.architectureImageUrl);
+    }
+
     await db.delete(schema.projects).where(eq(schema.projects.id, val.id!));
     revalidateTag('portfolio');
     revalidatePath('/');
@@ -250,6 +277,21 @@ export async function saveCertificationAction(data: unknown) {
   return authenticatedAction(certificationSchema, data as any, async (val) => {
     let certId = val.id;
     if (val.id) {
+      // If replacing image, delete old image from Cloudflare R2
+      const [existing] = await db
+        .select({ certificateImageUrl: schema.certifications.certificateImageUrl })
+        .from(schema.certifications)
+        .where(eq(schema.certifications.id, val.id))
+        .limit(1);
+
+      if (
+        existing?.certificateImageUrl &&
+        val.certificateImageUrl &&
+        existing.certificateImageUrl !== val.certificateImageUrl
+      ) {
+        await deleteR2Asset(existing.certificateImageUrl);
+      }
+
       const [updated] = await db
         .update(schema.certifications)
         .set({
@@ -305,6 +347,17 @@ export async function saveCertificationAction(data: unknown) {
 
 export async function deleteCertificationAction(id: string) {
   return authenticatedAction(certificationSchema.pick({ id: true }), { id }, async (val) => {
+    // Delete attached image from Cloudflare R2 if present
+    const [existing] = await db
+      .select({ certificateImageUrl: schema.certifications.certificateImageUrl })
+      .from(schema.certifications)
+      .where(eq(schema.certifications.id, val.id!))
+      .limit(1);
+
+    if (existing?.certificateImageUrl) {
+      await deleteR2Asset(existing.certificateImageUrl);
+    }
+
     await db.delete(schema.certifications).where(eq(schema.certifications.id, val.id!));
     revalidateTag('portfolio');
     revalidatePath('/');

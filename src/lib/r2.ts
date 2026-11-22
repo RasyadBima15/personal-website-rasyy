@@ -72,3 +72,40 @@ export async function promoteStagingAsset(stagingKey: string, entityType: string
 
   return `${process.env.NEXT_PUBLIC_R2_PUBLIC_URL}/${permanentKey}`;
 }
+
+export async function deleteR2Asset(fileUrlOrKey?: string | null): Promise<boolean> {
+  if (!fileUrlOrKey) return false;
+  try {
+    let key = fileUrlOrKey;
+
+    if (fileUrlOrKey.startsWith('http://') || fileUrlOrKey.startsWith('https://')) {
+      const publicUrl = process.env.NEXT_PUBLIC_R2_PUBLIC_URL || '';
+      const isR2Url =
+        (publicUrl && fileUrlOrKey.includes(publicUrl)) ||
+        fileUrlOrKey.includes('.r2.dev') ||
+        fileUrlOrKey.includes('r2.cloudflarestorage.com');
+
+      if (!isR2Url) {
+        // Skip external URLs (e.g. Unsplash, GitHub avatars, external hosting)
+        return false;
+      }
+
+      const urlObj = new URL(fileUrlOrKey);
+      key = decodeURIComponent(urlObj.pathname.replace(/^\/+/, ''));
+    }
+
+    if (!key) return false;
+
+    await r2Client.send(
+      new DeleteObjectCommand({
+        Bucket: R2_BUCKET_NAME,
+        Key: key,
+      })
+    );
+
+    return true;
+  } catch (err) {
+    console.warn(`Failed to delete R2 asset: ${fileUrlOrKey}`, err);
+    return false;
+  }
+}
