@@ -25,6 +25,7 @@ export const workExperienceSchema = z.object({
   description: z.string().min(10),
   highlights: z.array(z.string()).default([]),
   skillIds: z.array(z.string().uuid()).default([]),
+  imageUrls: z.array(imageUrlSchema).max(5).default([]),
   displayOrder: z.number().int().default(0),
   isPublished: z.boolean().default(true),
 });
@@ -79,6 +80,7 @@ export const honorsAwardSchema = z.object({
   issuer: z.string().min(2).max(150),
   dateAwarded: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   description: z.string().nullable().optional(),
+  imageUrls: z.array(imageUrlSchema).max(5).default([]),
   displayOrder: z.number().int().default(0),
   isPublished: z.boolean().default(true),
 });
@@ -98,6 +100,7 @@ export const organizationSchema = z.object({
   startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   endDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
   description: z.string().nullable().optional(),
+  imageUrls: z.array(imageUrlSchema).max(5).default([]),
   displayOrder: z.number().int().default(0),
   isPublished: z.boolean().default(true),
 });

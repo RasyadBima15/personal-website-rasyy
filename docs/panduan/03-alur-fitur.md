@@ -23,6 +23,10 @@ Urutan isi: hero, kartu statistik, Expertise, Projects, Experience, Certificatio
 | `/admin/settings` | saklar AI Matcher, link CV (PDF), GitHub, LinkedIn. Link wajib `https`, kosong berarti disembunyikan |
 | `/admin/[entity]` | proyek, pengalaman, skill, sertifikasi, dan data lain |
 
+Gambar di form `/admin/[entity]`: sertifikasi 1 gambar; pengalaman, penghargaan, dan organisasi sampai 5 gambar (bisa digeser urutannya dan dihapus). Di halaman publik tampil sebagai thumbnail yang bisa diperbesar (`image-gallery.tsx`).
+
+Urutan sertifikasi diatur dengan tombol panah di `/admin/certifications`. Sertifikat bergambar selalu tampil lebih dulu, jadi panah hanya menukar urutan sesama kelompok (`lib/certifications.ts`).
+
 Expertise dan Statistics disimpan di tabel `site_content`. Sebelum pernah disimpan, yang tampil isi bawaan di `lib/expertise.ts` dan `lib/stats.ts`.
 
 ## Detail proyek (`/projects/[slug]`)
@@ -61,7 +65,7 @@ Jenis file: WEBP, PNG, JPG, SVG, PDF.
 ### Menampilkan gambar
 Gambar disajikan lewat website sendiri di `/api/media/uploads/...`, yang mengambil file dari R2 di sisi server. Alasannya, `r2.dev` tidak bisa dijangkau dari sebagian jaringan. URL lama `r2.dev` di database diubah saat ditampilkan (`lib/media.ts`), jadi tidak perlu upload ulang.
 
-Saat gambar diganti atau datanya dihapus, file lama di R2 ikut dihapus (profil, proyek, sertifikat). URL di luar R2 tidak disentuh.
+Saat gambar diganti atau datanya dihapus, file lama di R2 ikut dihapus (profil, proyek, sertifikat, pengalaman, penghargaan, organisasi). URL di luar R2 tidak disentuh.
 
 ## Filter skill
 `skill-filter.tsx` menyaring proyek, pengalaman, dan sertifikasi di browser berdasarkan `skillIds`.

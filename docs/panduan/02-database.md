@@ -67,6 +67,7 @@ Riwayat kerja. Tampil di seksi Experience.
 | `is_current` | boolean | wajib | `false` | Masih bekerja di sini |
 | `description` | text | wajib |  | Deskripsi peran |
 | `highlights` | jsonb (array teks) | wajib | `[]` | Poin pencapaian |
+| `image_urls` | jsonb (array teks) | wajib | `[]` | Gambar (`/api/media/...`), maksimal 5 |
 | `display_order` | integer | wajib | `0` | Urutan tampil, kecil lebih dulu |
 | `is_published` | boolean | wajib | `true` | Tampil di halaman publik atau tidak |
 | `created_at` | timestamp | wajib | `now()` | Waktu dibuat |
@@ -101,7 +102,7 @@ Sertifikat dan lisensi. Tampil di seksi Certifications.
 | `credential_id` | varchar(150) | opsional |  | Nomor kredensial |
 | `credential_url` | varchar(500) | opsional |  | Link verifikasi |
 | `certificate_image_url` | varchar(500) | opsional |  | Gambar sertifikat |
-| `display_order` | integer | wajib | `0` | Urutan tampil, kecil lebih dulu |
+| `display_order` | integer | wajib | `0` | Urutan tampil, kecil lebih dulu. Yang punya gambar selalu di depan |
 | `is_published` | boolean | wajib | `true` | Tampil di halaman publik atau tidak |
 | `created_at` | timestamp | wajib | `now()` | Waktu dibuat |
 | `updated_at` | timestamp | wajib | `now()` | Waktu terakhir diubah (diisi oleh Server Action) |
@@ -134,6 +135,7 @@ Penghargaan dan prestasi.
 | `issuer` | varchar(150) | wajib |  | Pemberi |
 | `date_awarded` | date | wajib |  | Tanggal diterima |
 | `description` | text | opsional |  | Keterangan |
+| `image_urls` | jsonb (array teks) | wajib | `[]` | Gambar (`/api/media/...`), maksimal 5 |
 | `display_order` | integer | wajib | `0` | Urutan tampil, kecil lebih dulu |
 | `is_published` | boolean | wajib | `true` | Tampil di halaman publik atau tidak |
 | `created_at` | timestamp | wajib | `now()` | Waktu dibuat |
@@ -163,6 +165,7 @@ Organisasi dan kegiatan sukarela.
 | `start_date` | date | wajib |  | Tanggal mulai |
 | `end_date` | date | opsional |  | Tanggal selesai |
 | `description` | text | opsional |  | Keterangan |
+| `image_urls` | jsonb (array teks) | wajib | `[]` | Gambar (`/api/media/...`), maksimal 5 |
 | `display_order` | integer | wajib | `0` | Urutan tampil, kecil lebih dulu |
 | `is_published` | boolean | wajib | `true` | Tampil di halaman publik atau tidak |
 | `created_at` | timestamp | wajib | `now()` | Waktu dibuat |

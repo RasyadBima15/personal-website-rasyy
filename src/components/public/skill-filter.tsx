@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { ImageGallery } from '@/components/public/image-gallery';
 import { toMediaUrl } from '@/lib/media';
 import { WorkSearchInput } from '@/components/public/work-search-input';
 import type { Expertise } from '@/lib/expertise';
@@ -36,6 +37,7 @@ interface ExperienceItem {
   endDate: string | null;
   description: string;
   highlights: string[];
+  imageUrls: string[];
   skillIds: string[];
 }
 
@@ -45,6 +47,7 @@ interface CertificationItem {
   issuer: string;
   issueDate: string;
   credentialUrl: string | null;
+  certificateImageUrl: string | null;
   skillIds: string[];
 }
 
@@ -320,6 +323,8 @@ export function SkillFilter({
                     ))}
                   </ul>
                 )}
+
+                <ImageGallery variant="strip" images={exp.imageUrls} alt={`${exp.role} at ${exp.company}`} />
               </div>
 
               {/* Technology Tags */}
@@ -355,12 +360,13 @@ export function SkillFilter({
 
         {noMatch(filteredCertifications, 'No certifications match the selected skills.')}
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 empty:hidden">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 items-start gap-6 empty:hidden">
           {filteredCertifications.map((cert) => (
             <div
               key={cert.id}
               data-reveal className="bg-white p-6 rounded-3xl border border-border hover:border-brand-dark transition shadow-sm space-y-3"
             >
+              {cert.certificateImageUrl && <ImageGallery variant="cover" images={[cert.certificateImageUrl]} alt={cert.name} />}
               <div className="flex items-center justify-between text-xs text-brand-muted font-mono">
                 <span>{cert.issueDate}</span>
                 <Award className="w-4 h-4 text-warm-amber" />

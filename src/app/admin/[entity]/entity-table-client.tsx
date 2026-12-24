@@ -1,9 +1,10 @@
 'use client';
 
 import { useState } from 'react';
-import { Plus, Edit2, Trash2, Search, X, Loader2, Check } from 'lucide-react';
+import { Plus, Edit2, Trash2, ArrowUp, ArrowDown, Search, X, Loader2, Check } from 'lucide-react';
 import { EntityConfig } from '@/config/entities';
 import { FileUploader } from '@/components/admin/file-uploader';
+import { ImagesField } from '@/components/admin/images-field';
 import { RelationalCombobox } from '@/components/admin/relational-combobox';
 import {
   saveProjectAction,
@@ -14,6 +15,7 @@ import {
   deleteSkillAction,
   saveCertificationAction,
   deleteCertificationAction,
+  reorderCertificationsAction,
   saveEducationAction,
   deleteEducationAction,
   saveAwardAction,
@@ -47,6 +49,31 @@ export function EntityTableClient({
     return val.toLowerCase().includes(search.toLowerCase());
   });
 
+  const [isReordering, setIsReordering] = useState(false);
+  const canReorder = entitySlug === 'certifications';
+
+  // Items only swap within their group, because certificates with an image are always listed first
+  const canMove = (index: number, step: -1 | 1) => {
+    const target = items[index + step];
+    return Boolean(target) && Boolean(target.certificateImageUrl) === Boolean(items[index].certificateImageUrl);
+  };
+
+  const handleMove = async (index: number, step: -1 | 1) => {
+    const next = [...items];
+    [next[index], next[index + step]] = [next[index + step], next[index]];
+    const previous = items;
+    setItems(next.map((item, i) => ({ ...item, displayOrder: i + 1 })));
+    setIsReordering(true);
+    try {
+      await reorderCertificationsAction(next.map((item) => item.id));
+    } catch (err: any) {
+      setItems(previous);
+      alert(`Reorder failed: ${err.message}`);
+    } finally {
+      setIsReordering(false);
+    }
+  };
+
   const handleOpenCreate = () => {
     setEditingItem({
       title: '',
@@ -75,6 +102,8 @@ export function EntityTableClient({
       displayOrder: items.length + 1,
       isPublished: true,
       architectureImageUrl: null,
+      certificateImageUrl: null,
+      imageUrls: [],
     });
     setIsModalOpen(true);
   };
@@ -197,7 +226,25 @@ export function EntityTableClient({
                           {item.isPublished !== false ? 'Published' : 'Draft'}
                         </span>
                       </td>
-                      <td className="p-4 text-right space-x-1">
+                      <td className="p-4 text-right space-x-1 whitespace-nowrap">
+                        {canReorder &&
+                          ([-1, 1] as const).map((step) => {
+                            const index = items.indexOf(item);
+                            const Icon = step === -1 ? ArrowUp : ArrowDown;
+                            return (
+                              <button
+                                key={step}
+                                type="button"
+                                onClick={() => handleMove(index, step)}
+                                disabled={isReordering || Boolean(search) || !canMove(index, step)}
+                                className="p-2 rounded-lg hover:bg-surface-elevated text-brand-muted hover:text-brand-dark transition disabled:opacity-30 disabled:pointer-events-none"
+                                title={step === -1 ? 'Move up' : 'Move down'}
+                                aria-label={`${step === -1 ? 'Move up' : 'Move down'}: ${mainName}`}
+                              >
+                                <Icon className="w-4 h-4" />
+                              </button>
+                            );
+                          })}
                         <button
                           onClick={() => handleOpenEdit(item)}
                           className="p-2 rounded-lg hover:bg-surface-elevated text-brand-muted hover:text-brand-dark transition"
@@ -244,7 +291,7 @@ export function EntityTableClient({
               {entitySlug === 'projects' && (
                 <>
                   <div>
-                    <label className="block text-slate-300 mb-1">Project Title</label>
+                    <label className="block text-brand-dark font-semibold mb-1">Project Title</label>
                     <input
                       type="text"
                       required
@@ -259,7 +306,7 @@ export function EntityTableClient({
                   </div>
 
                   <div>
-                    <label className="block text-slate-300 mb-1">URL Slug</label>
+                    <label className="block text-brand-dark font-semibold mb-1">URL Slug</label>
                     <input
                       type="text"
                       required
@@ -270,7 +317,7 @@ export function EntityTableClient({
                   </div>
 
                   <div>
-                    <label className="block text-slate-300 mb-1">Tagline</label>
+                    <label className="block text-brand-dark font-semibold mb-1">Tagline</label>
                     <input
                       type="text"
                       required
@@ -282,7 +329,7 @@ export function EntityTableClient({
 
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-slate-300 mb-1">Repo URL</label>
+                      <label className="block text-brand-dark font-semibold mb-1">Repo URL</label>
                       <input
                         type="url"
                         value={editingItem.repoUrl || ''}
@@ -291,7 +338,7 @@ export function EntityTableClient({
                       />
                     </div>
                     <div>
-                      <label className="block text-slate-300 mb-1">Live Demo URL</label>
+                      <label className="block text-brand-dark font-semibold mb-1">Live Demo URL</label>
                       <input
                         type="url"
                         value={editingItem.demoUrl || ''}
@@ -314,7 +361,7 @@ export function EntityTableClient({
                   />
 
                   <div>
-                    <label className="block text-slate-300 mb-1">Deep-Dive Markdown Case Study</label>
+                    <label className="block text-brand-dark font-semibold mb-1">Deep-Dive Markdown Case Study</label>
                     <textarea
                       rows={6}
                       value={editingItem.deepDiveMarkdown}
@@ -330,7 +377,7 @@ export function EntityTableClient({
                 <>
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-slate-300 mb-1">Company</label>
+                      <label className="block text-brand-dark font-semibold mb-1">Company</label>
                       <input
                         type="text"
                         required
@@ -340,7 +387,7 @@ export function EntityTableClient({
                       />
                     </div>
                     <div>
-                      <label className="block text-slate-300 mb-1">Role</label>
+                      <label className="block text-brand-dark font-semibold mb-1">Role</label>
                       <input
                         type="text"
                         required
@@ -353,7 +400,7 @@ export function EntityTableClient({
 
                   <div className="grid grid-cols-3 gap-3">
                     <div>
-                      <label className="block text-slate-300 mb-1">Employment Type</label>
+                      <label className="block text-brand-dark font-semibold mb-1">Employment Type</label>
                       <select
                         value={editingItem.employmentType}
                         onChange={(e) => setEditingItem({ ...editingItem, employmentType: e.target.value })}
@@ -366,7 +413,7 @@ export function EntityTableClient({
                       </select>
                     </div>
                     <div>
-                      <label className="block text-slate-300 mb-1">Start Date</label>
+                      <label className="block text-brand-dark font-semibold mb-1">Start Date</label>
                       <input
                         type="date"
                         required
@@ -376,7 +423,7 @@ export function EntityTableClient({
                       />
                     </div>
                     <div>
-                      <label className="block text-slate-300 mb-1">End Date</label>
+                      <label className="block text-brand-dark font-semibold mb-1">End Date</label>
                       <input
                         type="date"
                         value={editingItem.endDate || ''}
@@ -387,7 +434,7 @@ export function EntityTableClient({
                   </div>
 
                   <div>
-                    <label className="block text-slate-300 mb-1">Description</label>
+                    <label className="block text-brand-dark font-semibold mb-1">Description</label>
                     <textarea
                       rows={3}
                       required
@@ -396,6 +443,13 @@ export function EntityTableClient({
                       className="w-full px-3 py-2 bg-[#FAF9F6] border border-border rounded-xl text-brand-dark focus:bg-white focus:border-brand-dark transition"
                     />
                   </div>
+
+                  <ImagesField
+                    label="Images"
+                    max={5}
+                    images={editingItem.imageUrls ?? []}
+                    onChange={(urls) => setEditingItem((item: any) => ({ ...item, imageUrls: urls }))}
+                  />
 
                   <RelationalCombobox
                     title="Skills Applied"
@@ -410,7 +464,7 @@ export function EntityTableClient({
               {entitySlug === 'skills' && (
                 <>
                   <div>
-                    <label className="block text-slate-300 mb-1">Skill Name</label>
+                    <label className="block text-brand-dark font-semibold mb-1">Skill Name</label>
                     <input
                       type="text"
                       required
@@ -426,7 +480,7 @@ export function EntityTableClient({
 
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-slate-300 mb-1">Category</label>
+                      <label className="block text-brand-dark font-semibold mb-1">Category</label>
                       <select
                         value={editingItem.category}
                         onChange={(e) => setEditingItem({ ...editingItem, category: e.target.value })}
@@ -440,7 +494,7 @@ export function EntityTableClient({
                       </select>
                     </div>
                     <div>
-                      <label className="block text-slate-300 mb-1">Proficiency Level</label>
+                      <label className="block text-brand-dark font-semibold mb-1">Proficiency Level</label>
                       <select
                         value={editingItem.proficiencyLevel}
                         onChange={(e) => setEditingItem({ ...editingItem, proficiencyLevel: e.target.value })}
@@ -459,7 +513,7 @@ export function EntityTableClient({
               {entitySlug === 'certifications' && (
                 <>
                   <div>
-                    <label className="block text-slate-300 mb-1">Certification Name</label>
+                    <label className="block text-brand-dark font-semibold mb-1">Certification Name</label>
                     <input
                       type="text"
                       required
@@ -471,7 +525,7 @@ export function EntityTableClient({
 
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-slate-300 mb-1">Issuer</label>
+                      <label className="block text-brand-dark font-semibold mb-1">Issuer</label>
                       <input
                         type="text"
                         required
@@ -481,7 +535,7 @@ export function EntityTableClient({
                       />
                     </div>
                     <div>
-                      <label className="block text-slate-300 mb-1">Issue Date</label>
+                      <label className="block text-brand-dark font-semibold mb-1">Issue Date</label>
                       <input
                         type="date"
                         required
@@ -493,7 +547,7 @@ export function EntityTableClient({
                   </div>
 
                   <div>
-                    <label className="block text-slate-300 mb-1">Credential URL</label>
+                    <label className="block text-brand-dark font-semibold mb-1">Credential URL</label>
                     <input
                       type="url"
                       value={editingItem.credentialUrl || ''}
@@ -501,6 +555,13 @@ export function EntityTableClient({
                       className="w-full px-3 py-2 bg-[#FAF9F6] border border-border rounded-xl text-brand-dark focus:bg-white focus:border-brand-dark transition"
                     />
                   </div>
+
+                  <ImagesField
+                    label="Certificate Image"
+                    max={1}
+                    images={editingItem.certificateImageUrl ? [editingItem.certificateImageUrl] : []}
+                    onChange={(urls) => setEditingItem((item: any) => ({ ...item, certificateImageUrl: urls[0] ?? null }))}
+                  />
 
                   <RelationalCombobox
                     title="Certified Skills"
@@ -515,7 +576,7 @@ export function EntityTableClient({
               {entitySlug === 'education' && (
                 <>
                   <div>
-                    <label className="block text-slate-300 mb-1">Institution</label>
+                    <label className="block text-brand-dark font-semibold mb-1">Institution</label>
                     <input
                       type="text"
                       required
@@ -526,7 +587,7 @@ export function EntityTableClient({
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-slate-300 mb-1">Degree</label>
+                      <label className="block text-brand-dark font-semibold mb-1">Degree</label>
                       <input
                         type="text"
                         required
@@ -536,7 +597,7 @@ export function EntityTableClient({
                       />
                     </div>
                     <div>
-                      <label className="block text-slate-300 mb-1">GPA</label>
+                      <label className="block text-brand-dark font-semibold mb-1">GPA</label>
                       <input
                         type="text"
                         value={editingItem.gpa || ''}
@@ -546,7 +607,7 @@ export function EntityTableClient({
                     </div>
                   </div>
                   <div>
-                    <label className="block text-slate-300 mb-1">Specialization / Activities</label>
+                    <label className="block text-brand-dark font-semibold mb-1">Specialization / Activities</label>
                     <textarea
                       rows={3}
                       value={editingItem.activities || ''}
@@ -561,7 +622,7 @@ export function EntityTableClient({
               {entitySlug === 'awards' && (
                 <>
                   <div>
-                    <label className="block text-slate-300 mb-1">Award Title</label>
+                    <label className="block text-brand-dark font-semibold mb-1">Award Title</label>
                     <input
                       type="text"
                       required
@@ -572,7 +633,7 @@ export function EntityTableClient({
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-slate-300 mb-1">Issuer</label>
+                      <label className="block text-brand-dark font-semibold mb-1">Issuer</label>
                       <input
                         type="text"
                         required
@@ -582,7 +643,7 @@ export function EntityTableClient({
                       />
                     </div>
                     <div>
-                      <label className="block text-slate-300 mb-1">Date Awarded</label>
+                      <label className="block text-brand-dark font-semibold mb-1">Date Awarded</label>
                       <input
                         type="date"
                         required
@@ -593,7 +654,7 @@ export function EntityTableClient({
                     </div>
                   </div>
                   <div>
-                    <label className="block text-slate-300 mb-1">Description</label>
+                    <label className="block text-brand-dark font-semibold mb-1">Description</label>
                     <textarea
                       rows={2}
                       value={editingItem.description || ''}
@@ -601,6 +662,12 @@ export function EntityTableClient({
                       className="w-full px-3 py-2 bg-[#FAF9F6] border border-border rounded-xl text-brand-dark focus:bg-white focus:border-brand-dark transition"
                     />
                   </div>
+                  <ImagesField
+                    label="Images"
+                    max={5}
+                    images={editingItem.imageUrls ?? []}
+                    onChange={(urls) => setEditingItem((item: any) => ({ ...item, imageUrls: urls }))}
+                  />
                 </>
               )}
 
@@ -608,7 +675,7 @@ export function EntityTableClient({
               {entitySlug === 'languages' && (
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-slate-300 mb-1">Language</label>
+                    <label className="block text-brand-dark font-semibold mb-1">Language</label>
                     <input
                       type="text"
                       required
@@ -618,7 +685,7 @@ export function EntityTableClient({
                     />
                   </div>
                   <div>
-                    <label className="block text-slate-300 mb-1">Proficiency</label>
+                    <label className="block text-brand-dark font-semibold mb-1">Proficiency</label>
                     <input
                       type="text"
                       required
@@ -635,7 +702,7 @@ export function EntityTableClient({
                 <>
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-slate-300 mb-1">Organization</label>
+                      <label className="block text-brand-dark font-semibold mb-1">Organization</label>
                       <input
                         type="text"
                         required
@@ -645,7 +712,7 @@ export function EntityTableClient({
                       />
                     </div>
                     <div>
-                      <label className="block text-slate-300 mb-1">Role</label>
+                      <label className="block text-brand-dark font-semibold mb-1">Role</label>
                       <input
                         type="text"
                         required
@@ -656,7 +723,7 @@ export function EntityTableClient({
                     </div>
                   </div>
                   <div>
-                    <label className="block text-slate-300 mb-1">Description</label>
+                    <label className="block text-brand-dark font-semibold mb-1">Description</label>
                     <textarea
                       rows={3}
                       value={editingItem.description || ''}
@@ -664,6 +731,12 @@ export function EntityTableClient({
                       className="w-full px-3 py-2 bg-[#FAF9F6] border border-border rounded-xl text-brand-dark focus:bg-white focus:border-brand-dark transition"
                     />
                   </div>
+                  <ImagesField
+                    label="Images"
+                    max={5}
+                    images={editingItem.imageUrls ?? []}
+                    onChange={(urls) => setEditingItem((item: any) => ({ ...item, imageUrls: urls }))}
+                  />
                 </>
               )}
 

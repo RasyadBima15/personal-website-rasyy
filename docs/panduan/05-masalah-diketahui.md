@@ -8,7 +8,6 @@ Ditemukan dari membaca kode, belum diuji dengan menjalankan aplikasi. Centang ka
 - [ ] **Nomor telepon dan email terbuka** di `/api/v1/resume.json`. Pastikan memang mau dipublikasikan.
 - [ ] **Proyek draft tetap bisa dibuka** lewat URL langsung, karena halaman detail tidak memeriksa `is_published`.
 - [ ] **File upload tetap di folder `staging/`.** Fungsi pemindahan `promoteStagingAsset` tidak pernah dipanggil. Jangan pasang aturan hapus otomatis 24 jam untuk `staging/`, karena gambar yang sedang dipakai akan hilang.
-- [ ] **Form tambah/edit di `/admin/[entity]` masih bergaya tema gelap**, kemungkinan sulit dibaca. Belum diuji.
 - [ ] **Link repo di data seed** masih mengarah ke `github.com/rasyad`. Periksa di admin.
 
 ## Kalau mau pakai Docker

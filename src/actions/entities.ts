@@ -1,5 +1,6 @@
 'use server';
 
+import { z } from 'zod';
 import { revalidatePath, revalidateTag } from 'next/cache';
 import { db } from '@/db';
 import * as schema from '@/db/schema';
@@ -144,6 +145,16 @@ export async function saveExperienceAction(data: unknown) {
     let expId = val.id;
 
     if (val.id) {
+      // Delete the images that were removed from this experience
+      const [existing] = await db
+        .select({ imageUrls: schema.workExperiences.imageUrls })
+        .from(schema.workExperiences)
+        .where(eq(schema.workExperiences.id, val.id))
+        .limit(1);
+      for (const url of existing?.imageUrls ?? []) {
+        if (!val.imageUrls.includes(url)) await deleteR2Asset(url);
+      }
+
       const [updated] = await db
         .update(schema.workExperiences)
         .set({
@@ -156,6 +167,7 @@ export async function saveExperienceAction(data: unknown) {
           isCurrent: val.isCurrent,
           description: val.description,
           highlights: val.highlights,
+          imageUrls: val.imageUrls,
           displayOrder: val.displayOrder,
           isPublished: val.isPublished,
           updatedAt: new Date(),
@@ -176,6 +188,7 @@ export async function saveExperienceAction(data: unknown) {
           isCurrent: val.isCurrent,
           description: val.description,
           highlights: val.highlights,
+          imageUrls: val.imageUrls,
           displayOrder: val.displayOrder,
           isPublished: val.isPublished,
         })
@@ -204,6 +217,13 @@ export async function saveExperienceAction(data: unknown) {
 
 export async function deleteExperienceAction(id: string) {
   return authenticatedAction(workExperienceSchema.pick({ id: true }), { id }, async (val) => {
+    const [existing] = await db
+      .select({ imageUrls: schema.workExperiences.imageUrls })
+      .from(schema.workExperiences)
+      .where(eq(schema.workExperiences.id, val.id!))
+      .limit(1);
+    for (const url of existing?.imageUrls ?? []) await deleteR2Asset(url);
+
     await db.delete(schema.workExperiences).where(eq(schema.workExperiences.id, val.id!));
     revalidateTag('portfolio');
     revalidatePath('/');
@@ -286,7 +306,7 @@ export async function saveCertificationAction(data: unknown) {
 
       if (
         existing?.certificateImageUrl &&
-        val.certificateImageUrl &&
+        val.certificateImageUrl !== undefined &&
         existing.certificateImageUrl !== val.certificateImageUrl
       ) {
         await deleteR2Asset(existing.certificateImageUrl);
@@ -366,6 +386,20 @@ export async function deleteCertificationAction(id: string) {
   });
 }
 
+export async function reorderCertificationsAction(ids: string[]) {
+  return authenticatedAction(z.object({ ids: z.array(z.string().uuid()).min(1) }), { ids }, async (val) => {
+    await Promise.all(
+      val.ids.map((id, index) =>
+        db.update(schema.certifications).set({ displayOrder: index + 1 }).where(eq(schema.certifications.id, id))
+      )
+    );
+    revalidateTag('portfolio');
+    revalidatePath('/');
+    revalidatePath('/admin/certifications');
+    return { success: true };
+  });
+}
+
 // -----------------------------------------------------------------------------
 // 5. Education Actions
 // -----------------------------------------------------------------------------
@@ -433,6 +467,16 @@ export async function saveAwardAction(data: unknown) {
   return authenticatedAction(honorsAwardSchema, data as any, async (val) => {
     let awardId = val.id;
     if (val.id) {
+      // Delete the images that were removed from this award
+      const [existing] = await db
+        .select({ imageUrls: schema.honorsAwards.imageUrls })
+        .from(schema.honorsAwards)
+        .where(eq(schema.honorsAwards.id, val.id))
+        .limit(1);
+      for (const url of existing?.imageUrls ?? []) {
+        if (!val.imageUrls.includes(url)) await deleteR2Asset(url);
+      }
+
       const [updated] = await db
         .update(schema.honorsAwards)
         .set({
@@ -440,6 +484,7 @@ export async function saveAwardAction(data: unknown) {
           issuer: val.issuer,
           dateAwarded: val.dateAwarded,
           description: val.description,
+          imageUrls: val.imageUrls,
           displayOrder: val.displayOrder,
           isPublished: val.isPublished,
           updatedAt: new Date(),
@@ -455,6 +500,7 @@ export async function saveAwardAction(data: unknown) {
           issuer: val.issuer,
           dateAwarded: val.dateAwarded,
           description: val.description,
+          imageUrls: val.imageUrls,
           displayOrder: val.displayOrder,
           isPublished: val.isPublished,
         })
@@ -472,6 +518,13 @@ export async function saveAwardAction(data: unknown) {
 
 export async function deleteAwardAction(id: string) {
   return authenticatedAction(honorsAwardSchema.pick({ id: true }), { id }, async (val) => {
+    const [existing] = await db
+      .select({ imageUrls: schema.honorsAwards.imageUrls })
+      .from(schema.honorsAwards)
+      .where(eq(schema.honorsAwards.id, val.id!))
+      .limit(1);
+    for (const url of existing?.imageUrls ?? []) await deleteR2Asset(url);
+
     await db.delete(schema.honorsAwards).where(eq(schema.honorsAwards.id, val.id!));
     revalidateTag('portfolio');
     revalidatePath('/');
@@ -537,6 +590,16 @@ export async function saveOrganizationAction(data: unknown) {
   return authenticatedAction(organizationSchema, data as any, async (val) => {
     let orgId = val.id;
     if (val.id) {
+      // Delete the images that were removed from this organization
+      const [existing] = await db
+        .select({ imageUrls: schema.organizations.imageUrls })
+        .from(schema.organizations)
+        .where(eq(schema.organizations.id, val.id))
+        .limit(1);
+      for (const url of existing?.imageUrls ?? []) {
+        if (!val.imageUrls.includes(url)) await deleteR2Asset(url);
+      }
+
       const [updated] = await db
         .update(schema.organizations)
         .set({
@@ -545,6 +608,7 @@ export async function saveOrganizationAction(data: unknown) {
           startDate: val.startDate,
           endDate: val.endDate,
           description: val.description,
+          imageUrls: val.imageUrls,
           displayOrder: val.displayOrder,
           isPublished: val.isPublished,
           updatedAt: new Date(),
@@ -561,6 +625,7 @@ export async function saveOrganizationAction(data: unknown) {
           startDate: val.startDate,
           endDate: val.endDate,
           description: val.description,
+          imageUrls: val.imageUrls,
           displayOrder: val.displayOrder,
           isPublished: val.isPublished,
         })
@@ -578,6 +643,13 @@ export async function saveOrganizationAction(data: unknown) {
 
 export async function deleteOrganizationAction(id: string) {
   return authenticatedAction(organizationSchema.pick({ id: true }), { id }, async (val) => {
+    const [existing] = await db
+      .select({ imageUrls: schema.organizations.imageUrls })
+      .from(schema.organizations)
+      .where(eq(schema.organizations.id, val.id!))
+      .limit(1);
+    for (const url of existing?.imageUrls ?? []) await deleteR2Asset(url);
+
     await db.delete(schema.organizations).where(eq(schema.organizations.id, val.id!));
     revalidateTag('portfolio');
     revalidatePath('/');

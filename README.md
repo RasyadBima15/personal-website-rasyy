@@ -16,7 +16,7 @@ Website portofolio pribadi Rasyad Bimasatya, lengkap dengan CMS sendiri untuk me
 - Login dengan GitHub, khusus pemilik
 - Tambah, ubah, dan hapus proyek, pengalaman, skill, sertifikasi, dan data lainnya
 - Mengatur foto dan teks hero, kartu statistik, kartu Expertise, tautan CV, GitHub, dan LinkedIn
-- Upload gambar ke Cloudflare R2
+- Upload gambar ke Cloudflare R2, termasuk galeri sertifikat, pengalaman, penghargaan, dan organisasi
 - Saklar untuk AI Job Matcher
 
 > AI Job Matcher saat ini nonaktif secara default. Pencocokannya masih berbasis kata (hashing), belum memakai model embedding.

@@ -1,6 +1,8 @@
 import { db } from '@/db';
+import { sortCertifications } from '@/lib/certifications';
 import * as schema from '@/db/schema';
-import { eq, asc } from 'drizzle-orm';
+import { eq, asc, getTableColumns } from 'drizzle-orm';
+import { ImageGallery } from '@/components/public/image-gallery';
 import { Hero } from '@/components/public/hero';
 import { getExpertise, getStats } from '@/lib/content';
 import { RevealOnScroll } from '@/components/public/reveal-on-scroll';
@@ -17,6 +19,21 @@ const STAT_COLUMNS: Record<number, string> = {
 };
 
 export const revalidate = 3600; // 1-hour ISR cache
+
+// Falls back to the columns without images, so the page keeps working before `db:push` has run
+async function getPublishedWithImages<T extends typeof schema.honorsAwards | typeof schema.organizations | typeof schema.workExperiences>(table: T) {
+  const source = table as unknown as typeof schema.honorsAwards;
+  const query = (columns: ReturnType<typeof getTableColumns<typeof schema.honorsAwards>>) =>
+    db.select(columns).from(source).where(eq(source.isPublished, true)).orderBy(asc(source.displayOrder));
+  const all = getTableColumns(source);
+  try {
+    return (await query(all)) as unknown as T['$inferSelect'][];
+  } catch {
+    const { imageUrls, ...rest } = all;
+    const rows = await query(rest as typeof all);
+    return rows.map((row) => ({ ...row, imageUrls: [] as string[] })) as unknown as T['$inferSelect'][];
+  }
+}
 
 export default async function HomePage() {
   let skills: (typeof schema.nicheSkills.$inferSelect)[] = [];
@@ -49,12 +66,12 @@ export default async function HomePage() {
     ] = await Promise.all([
       db.select().from(schema.nicheSkills).where(eq(schema.nicheSkills.isPublished, true)).orderBy(asc(schema.nicheSkills.displayOrder)),
       db.select().from(schema.projects).where(eq(schema.projects.isPublished, true)).orderBy(asc(schema.projects.displayOrder)),
-      db.select().from(schema.workExperiences).where(eq(schema.workExperiences.isPublished, true)).orderBy(asc(schema.workExperiences.displayOrder)),
+      getPublishedWithImages(schema.workExperiences),
       db.select().from(schema.certifications).where(eq(schema.certifications.isPublished, true)).orderBy(asc(schema.certifications.displayOrder)),
       db.select().from(schema.education).where(eq(schema.education.isPublished, true)).orderBy(asc(schema.education.displayOrder)),
-      db.select().from(schema.honorsAwards).where(eq(schema.honorsAwards.isPublished, true)).orderBy(asc(schema.honorsAwards.displayOrder)),
+      getPublishedWithImages(schema.honorsAwards),
       db.select().from(schema.languages).where(eq(schema.languages.isPublished, true)).orderBy(asc(schema.languages.displayOrder)),
-      db.select().from(schema.organizations).where(eq(schema.organizations.isPublished, true)).orderBy(asc(schema.organizations.displayOrder)),
+      getPublishedWithImages(schema.organizations),
       db.select().from(schema.projectSkills),
       db.select().from(schema.experienceSkills),
       db.select().from(schema.certificationSkills),
@@ -88,7 +105,7 @@ export default async function HomePage() {
     skillIds: expSkillsJunction.filter((j) => j.experienceId === e.id).map((j) => j.skillId),
   }));
 
-  const certifications = certificationsRaw.map((c) => ({
+  const certifications = sortCertifications(certificationsRaw).map((c) => ({
     ...c,
     skillIds: certSkillsJunction.filter((j) => j.certificationId === c.id).map((j) => j.skillId),
   }));
@@ -189,6 +206,7 @@ export default async function HomePage() {
                   {award.description && (
                     <p className="text-xs text-brand-muted leading-relaxed">{award.description}</p>
                   )}
+                  <ImageGallery variant="strip" images={award.imageUrls} alt={award.title} />
                 </div>
               ))}
             </div>
@@ -237,6 +255,7 @@ export default async function HomePage() {
                   {org.description && (
                     <p className="text-xs text-brand-muted leading-relaxed pt-1">{org.description}</p>
                   )}
+                  <ImageGallery variant="strip" images={org.imageUrls} alt={org.organization} />
                 </div>
               ))}
             </div>

@@ -10,7 +10,7 @@ npm.cmd run dev
 ```
 Buka `http://localhost:3000` dan `http://localhost:3000/admin`.
 
-Setelah menarik kode baru yang mengubah `schema.ts`, jalankan `npm.cmd run db:push` lagi. Versi 24 Desember menambah tabel `site_content` dan beberapa kolom di `site_settings`.
+Setelah menarik kode baru yang mengubah `schema.ts`, jalankan `npm.cmd run db:push` lagi. Versi 24 Desember menambah tabel `site_content` dan beberapa kolom di `site_settings`. Setelah itu ada kolom `image_urls` di `work_experiences`, `honors_awards`, dan `organizations`; sebelum `db:push` dijalankan, halaman admin terkait dan `resume.json` akan error.
 
 ## Variabel `.env`
 | Variabel | Dari mana |

@@ -2,6 +2,7 @@ import { db } from '@/db';
 import * as schema from '@/db/schema';
 import { notFound } from 'next/navigation';
 import { ENTITY_CONFIGS } from '@/config/entities';
+import { sortCertifications } from '@/lib/certifications';
 import { EntityTableClient } from './entity-table-client';
 
 export const dynamic = 'force-dynamic';
@@ -39,7 +40,7 @@ export default async function AdminEntityPage({ params }: { params: { entity: st
   } else if (params.entity === 'certifications') {
     const rawCerts = await db.select().from(schema.certifications);
     const junctions = await db.select().from(schema.certificationSkills);
-    items = rawCerts.map((c) => ({
+    items = sortCertifications(rawCerts).map((c) => ({
       ...c,
       skillIds: junctions.filter((j) => j.certificationId === c.id).map((j) => j.skillId),
     }));
