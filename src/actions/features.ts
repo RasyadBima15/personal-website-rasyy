@@ -3,8 +3,9 @@
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { db } from '@/db';
-import { siteSettings } from '@/db/schema';
+import { siteContent, siteSettings } from '@/db/schema';
 import { authenticatedAction } from '@/lib/auth';
+import { contactSchema } from '@/lib/contact';
 
 const linkSchema = z.union([z.literal(''), z.string().trim().url().startsWith('https://').max(500)]);
 
@@ -14,6 +15,7 @@ const featureSettingsSchema = z.object({
   resumeUrl: linkSchema,
   githubUrl: linkSchema,
   linkedinUrl: linkSchema,
+  contact: contactSchema,
 });
 
 export async function saveFeatureSettingsAction(data: z.infer<typeof featureSettingsSchema>) {
@@ -31,6 +33,11 @@ export async function saveFeatureSettingsAction(data: z.infer<typeof featureSett
         target: siteSettings.id,
         set: { ...values, updatedAt: new Date() },
       });
+
+    await db
+      .insert(siteContent)
+      .values({ key: 'contact', value: val.contact })
+      .onConflictDoUpdate({ target: siteContent.key, set: { value: val.contact, updatedAt: new Date() } });
 
     // The navigation lives in the root layout, so refresh every page under it
     revalidatePath('/', 'layout');

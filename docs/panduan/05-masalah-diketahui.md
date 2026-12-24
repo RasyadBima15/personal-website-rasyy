@@ -4,9 +4,8 @@ Ditemukan dari membaca kode, belum diuji dengan menjalankan aplikasi. Centang ka
 
 ## Sebaiknya sebelum deploy
 - [ ] **AI Matcher belum memakai model AI** (saat ini dinonaktifkan lewat Settings). Masih hash kata. Pasang `all-MiniLM-L6-v2`, lalu buat ulang semua embedding.
-- [ ] **Header `X-Edge-Cache: HIT` di `resume.json` ditulis tangan**, bukan hasil pengukuran. Panel telemetri sudah tidak dipasang, file `telemetry-drawer.tsx` bisa dihapus.
-- [ ] **Nomor telepon dan email terbuka** di `/api/v1/resume.json`. Pastikan memang mau dipublikasikan.
-- [ ] **Proyek draft tetap bisa dibuka** lewat URL langsung, karena halaman detail tidak memeriksa `is_published`.
+- [ ] Panel telemetri sudah tidak dipasang, file `telemetry-drawer.tsx` bisa dihapus.
+- [ ] **Nomor telepon masih ada di riwayat Git** (dulu di `resume.json`, sekarang sudah dihapus). Terlihat kalau repo publik.
 - [ ] **File upload tetap di folder `staging/`.** Fungsi pemindahan `promoteStagingAsset` tidak pernah dipanggil. Jangan pasang aturan hapus otomatis 24 jam untuk `staging/`, karena gambar yang sedang dipakai akan hilang.
 - [ ] **Link repo di data seed** masih mengarah ke `github.com/rasyad`. Periksa di admin.
 

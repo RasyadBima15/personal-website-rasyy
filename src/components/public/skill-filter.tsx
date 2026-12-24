@@ -373,6 +373,16 @@ export function SkillFilter({
               </div>
               <h4 className="text-sm font-bold text-brand-dark leading-snug">{cert.name}</h4>
               <p className="text-xs text-brand-muted">{cert.issuer}</p>
+              {cert.credentialUrl && (
+                <a
+                  href={cert.credentialUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-brand-dark hover:text-warm-orange transition"
+                >
+                  View credential <ArrowUpRight className="w-3.5 h-3.5" />
+                </a>
+              )}
             </div>
           ))}
         </div>

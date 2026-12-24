@@ -1,10 +1,12 @@
 'use client';
 
-import { useState } from 'react';
-import { Plus, Edit2, Trash2, ArrowUp, ArrowDown, Search, X, Loader2, Check } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Plus, Edit2, Trash2, ArrowUp, ArrowDown, Search, X, Loader2 } from 'lucide-react';
 import { EntityConfig } from '@/config/entities';
-import { FileUploader } from '@/components/admin/file-uploader';
+import { useConfirm } from '@/components/admin/confirm-dialog';
 import { ImagesField } from '@/components/admin/images-field';
+import { MarkdownField } from '@/components/admin/markdown-field';
+import { StatusBanner, type Status } from '@/components/admin/status-banner';
 import { RelationalCombobox } from '@/components/admin/relational-combobox';
 import {
   saveProjectAction,
@@ -15,7 +17,7 @@ import {
   deleteSkillAction,
   saveCertificationAction,
   deleteCertificationAction,
-  reorderCertificationsAction,
+  reorderEntitiesAction,
   saveEducationAction,
   deleteEducationAction,
   saveAwardAction,
@@ -25,32 +27,72 @@ import {
   saveOrganizationAction,
   deleteOrganizationAction,
 } from '@/actions/entities';
+import { entityProblems, newEntityItem, slugify } from '@/lib/entity-form';
 
 export function EntityTableClient({
   entitySlug,
   config,
   initialItems,
   allSkills,
+  experiences,
 }: {
   entitySlug: string;
   config: EntityConfig;
   initialItems: any[];
   allSkills: { id: string; label: string; sublabel?: string }[];
+  experiences: { id: string; role: string; company: string }[];
 }) {
   const [items, setItems] = useState(initialItems);
   const [search, setSearch] = useState('');
   const [editingItem, setEditingItem] = useState<any | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
-  const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [statusMessage, setStatusMessage] = useState<Status | null>(null);
+  const { confirm, dialog } = useConfirm();
 
   const filteredItems = items.filter((item) => {
     const val = item.title || item.name || item.company || item.institution || item.language || item.organization || '';
     return val.toLowerCase().includes(search.toLowerCase());
   });
 
+  const [problems, setProblems] = useState<string[]>([]);
+  // The form as it was when opened, to tell whether anything has changed
+  const openedAs = useRef('');
+  const isDirty = isModalOpen && JSON.stringify(editingItem) !== openedAs.current;
+
+  useEffect(() => {
+    if (!isDirty) return;
+    const warn = (e: BeforeUnloadEvent) => {
+      // Saving resets openedAs right before it reloads the page
+      if (openedAs.current) e.preventDefault();
+    };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [isDirty]);
+
+  const openForm = (item: any) => {
+    openedAs.current = JSON.stringify(item);
+    setEditingItem(item);
+    setProblems([]);
+    setIsModalOpen(true);
+  };
+
+  const closeForm = async () => {
+    if (
+      isDirty &&
+      !(await confirm({
+        title: 'Discard changes?',
+        description: 'You have unsaved changes. They will be lost if you close this form.',
+        confirmLabel: 'Discard',
+        cancelLabel: 'Keep editing',
+      }))
+    ) {
+      return;
+    }
+    setIsModalOpen(false);
+  };
+
   const [isReordering, setIsReordering] = useState(false);
-  const canReorder = entitySlug === 'certifications';
 
   // Items only swap within their group, because certificates with an image are always listed first
   const canMove = (index: number, step: -1 | 1) => {
@@ -64,57 +106,29 @@ export function EntityTableClient({
     const previous = items;
     setItems(next.map((item, i) => ({ ...item, displayOrder: i + 1 })));
     setIsReordering(true);
+    setStatusMessage(null);
     try {
-      await reorderCertificationsAction(next.map((item) => item.id));
+      await reorderEntitiesAction(entitySlug, next.map((item) => item.id));
     } catch (err: any) {
       setItems(previous);
-      alert(`Reorder failed: ${err.message}`);
+      setStatusMessage({ text: `Could not change the order. ${err.message}`, isError: true });
     } finally {
       setIsReordering(false);
     }
   };
 
   const handleOpenCreate = () => {
-    setEditingItem({
-      title: '',
-      name: '',
-      slug: '',
-      company: '',
-      role: '',
-      employmentType: 'Full-time',
-      location: 'Makassar, Indonesia',
-      institution: '',
-      degree: '',
-      fieldOfStudy: '',
-      startDate: new Date().toISOString().split('T')[0],
-      endDate: '',
-      isCurrent: false,
-      tagline: '',
-      deepDiveMarkdown: '### Project Overview\n\nDetail the architecture and production metrics here.',
-      category: 'Backend & APIs',
-      proficiencyLevel: 'Proficient',
-      language: '',
-      proficiency: 'Native',
-      organization: '',
-      description: '',
-      highlights: [],
-      skillIds: [],
-      displayOrder: items.length + 1,
-      isPublished: true,
-      architectureImageUrl: null,
-      certificateImageUrl: null,
-      imageUrls: [],
+    openForm(newEntityItem(Math.max(0, ...items.map((i) => i.displayOrder)) + 1));
+  };
+
+  const handleDelete = async (id: string, name: string) => {
+    const isConfirmed = await confirm({
+      title: `Delete this ${config.singular.toLowerCase()}?`,
+      description: `"${name}" will be permanently deleted, including any images. This cannot be undone.`,
+      confirmLabel: 'Delete',
     });
-    setIsModalOpen(true);
-  };
-
-  const handleOpenEdit = (item: any) => {
-    setEditingItem({ ...item });
-    setIsModalOpen(true);
-  };
-
-  const handleDelete = async (id: string) => {
-    if (!confirm('Are you sure you want to delete this entity?')) return;
+    if (!isConfirmed) return;
+    setStatusMessage(null);
     try {
       if (entitySlug === 'projects') await deleteProjectAction(id);
       else if (entitySlug === 'experiences') await deleteExperienceAction(id);
@@ -126,36 +140,45 @@ export function EntityTableClient({
       else if (entitySlug === 'organizations') await deleteOrganizationAction(id);
 
       setItems((prev) => prev.filter((i) => i.id !== id));
-      setStatusMessage('Entity deleted successfully.');
+      setStatusMessage({ text: `"${name}" was deleted.` });
       setTimeout(() => setStatusMessage(null), 3000);
     } catch (err: any) {
-      alert(`Delete failed: ${err.message}`);
+      setStatusMessage({ text: `Could not delete "${name}". ${err.message}`, isError: true });
     }
   };
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
+    const item = {
+      ...editingItem,
+      ...(editingItem.highlights && { highlights: editingItem.highlights.map((h: string) => h.trim()).filter(Boolean) }),
+    };
+    const found = entityProblems(entitySlug, item, items);
+    setProblems(found);
+    if (found.length) return;
+
     setIsSaving(true);
     setStatusMessage(null);
 
     try {
       let res: any;
-      if (entitySlug === 'projects') res = await saveProjectAction(editingItem);
-      else if (entitySlug === 'experiences') res = await saveExperienceAction(editingItem);
-      else if (entitySlug === 'skills') res = await saveSkillAction(editingItem);
-      else if (entitySlug === 'certifications') res = await saveCertificationAction(editingItem);
-      else if (entitySlug === 'education') res = await saveEducationAction(editingItem);
-      else if (entitySlug === 'awards') res = await saveAwardAction(editingItem);
-      else if (entitySlug === 'languages') res = await saveLanguageAction(editingItem);
-      else if (entitySlug === 'organizations') res = await saveOrganizationAction(editingItem);
+      if (entitySlug === 'projects') res = await saveProjectAction(item);
+      else if (entitySlug === 'experiences') res = await saveExperienceAction(item);
+      else if (entitySlug === 'skills') res = await saveSkillAction(item);
+      else if (entitySlug === 'certifications') res = await saveCertificationAction(item);
+      else if (entitySlug === 'education') res = await saveEducationAction(item);
+      else if (entitySlug === 'awards') res = await saveAwardAction(item);
+      else if (entitySlug === 'languages') res = await saveLanguageAction(item);
+      else if (entitySlug === 'organizations') res = await saveOrganizationAction(item);
 
       if (res?.success) {
+        openedAs.current = '';
         setIsModalOpen(false);
-        setStatusMessage('Entity saved and edge cache purged successfully!');
+        setStatusMessage({ text: 'Saved.' });
         window.location.reload();
       }
     } catch (err: any) {
-      alert(`Failed to save: ${err.message}`);
+      setProblems([`Could not save. ${err.message}`]);
     } finally {
       setIsSaving(false);
     }
@@ -184,11 +207,8 @@ export function EntityTableClient({
         </button>
       </div>
 
-      {statusMessage && (
-        <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium flex items-center gap-2">
-          <Check className="w-4 h-4 shrink-0 text-emerald-600" /> {statusMessage}
-        </div>
-      )}
+      <StatusBanner status={statusMessage} />
+      {dialog}
 
       {/* Table */}
       <div className="bg-white border border-border rounded-3xl overflow-hidden shadow-sm">
@@ -222,38 +242,43 @@ export function EntityTableClient({
                         {subAttr}
                       </td>
                       <td className="p-4">
-                        <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        <span
+                          className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border ${
+                            item.isPublished !== false
+                              ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                              : 'bg-surface-elevated text-brand-muted border-border'
+                          }`}
+                        >
                           {item.isPublished !== false ? 'Published' : 'Draft'}
                         </span>
                       </td>
                       <td className="p-4 text-right space-x-1 whitespace-nowrap">
-                        {canReorder &&
-                          ([-1, 1] as const).map((step) => {
-                            const index = items.indexOf(item);
-                            const Icon = step === -1 ? ArrowUp : ArrowDown;
-                            return (
-                              <button
-                                key={step}
-                                type="button"
-                                onClick={() => handleMove(index, step)}
-                                disabled={isReordering || Boolean(search) || !canMove(index, step)}
-                                className="p-2 rounded-lg hover:bg-surface-elevated text-brand-muted hover:text-brand-dark transition disabled:opacity-30 disabled:pointer-events-none"
-                                title={step === -1 ? 'Move up' : 'Move down'}
-                                aria-label={`${step === -1 ? 'Move up' : 'Move down'}: ${mainName}`}
-                              >
-                                <Icon className="w-4 h-4" />
-                              </button>
-                            );
-                          })}
+                        {([-1, 1] as const).map((step) => {
+                          const index = items.indexOf(item);
+                          const Icon = step === -1 ? ArrowUp : ArrowDown;
+                          return (
+                            <button
+                              key={step}
+                              type="button"
+                              onClick={() => handleMove(index, step)}
+                              disabled={isReordering || Boolean(search) || !canMove(index, step)}
+                              className="p-2 rounded-lg hover:bg-surface-elevated text-brand-muted hover:text-brand-dark transition disabled:opacity-30 disabled:pointer-events-none"
+                              title={step === -1 ? 'Move up' : 'Move down'}
+                              aria-label={`${step === -1 ? 'Move up' : 'Move down'}: ${mainName}`}
+                            >
+                              <Icon className="w-4 h-4" />
+                            </button>
+                          );
+                        })}
                         <button
-                          onClick={() => handleOpenEdit(item)}
+                          onClick={() => openForm({ ...item })}
                           className="p-2 rounded-lg hover:bg-surface-elevated text-brand-muted hover:text-brand-dark transition"
                           title="Edit"
                         >
                           <Edit2 className="w-4 h-4" />
                         </button>
                         <button
-                          onClick={() => handleDelete(item.id)}
+                          onClick={() => handleDelete(item.id, mainName)}
                           className="p-2 rounded-lg hover:bg-red-50 text-brand-muted hover:text-red-600 transition"
                           title="Delete"
                         >
@@ -279,7 +304,7 @@ export function EntityTableClient({
               </h2>
               <button
                 type="button"
-                onClick={() => setIsModalOpen(false)}
+                onClick={closeForm}
                 className="text-brand-muted hover:text-brand-dark p-1.5 rounded-full hover:bg-surface-elevated transition"
               >
                 <X className="w-5 h-5" />
@@ -298,8 +323,9 @@ export function EntityTableClient({
                       value={editingItem.title}
                       onChange={(e) => {
                         const title = e.target.value;
-                        const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
-                        setEditingItem({ ...editingItem, title, slug: editingItem.slug || slug });
+                        // The slug follows the title until it is edited by hand or the project exists
+                        const follows = !editingItem.id && editingItem.slug === slugify(editingItem.title);
+                        setEditingItem({ ...editingItem, title, slug: follows ? slugify(title) : editingItem.slug });
                       }}
                       className="w-full px-3 py-2 bg-[#FAF9F6] border border-border rounded-xl text-brand-dark focus:bg-white focus:border-brand-dark transition"
                     />
@@ -348,9 +374,48 @@ export function EntityTableClient({
                     </div>
                   </div>
 
-                  <FileUploader
-                    currentUrl={editingItem.architectureImageUrl}
-                    onUploadSuccess={(url) => setEditingItem({ ...editingItem, architectureImageUrl: url })}
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-brand-dark font-semibold mb-1">Completion Date</label>
+                      <input
+                        type="date"
+                        value={editingItem.completionDate || ''}
+                        onChange={(e) => setEditingItem({ ...editingItem, completionDate: e.target.value || null })}
+                        className="w-full px-3 py-2 bg-[#FAF9F6] border border-border rounded-xl text-brand-dark focus:bg-white focus:border-brand-dark transition"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-brand-dark font-semibold mb-1">Related Experience</label>
+                      <select
+                        value={editingItem.experienceId || ''}
+                        onChange={(e) => setEditingItem({ ...editingItem, experienceId: e.target.value || null })}
+                        className="w-full px-3 py-2 bg-[#FAF9F6] border border-border rounded-xl text-brand-dark focus:bg-white focus:border-brand-dark transition"
+                      >
+                        <option value="">None</option>
+                        {experiences.map((exp) => (
+                          <option key={exp.id} value={exp.id}>
+                            {exp.role} at {exp.company}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  <label className="flex items-center gap-2 text-brand-dark font-semibold">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(editingItem.isFeatured)}
+                      onChange={(e) => setEditingItem({ ...editingItem, isFeatured: e.target.checked })}
+                      className="w-4 h-4 accent-[#111]"
+                    />
+                    Featured project
+                  </label>
+
+                  <ImagesField
+                    label="Project Image"
+                    max={1}
+                    images={editingItem.architectureImageUrl ? [editingItem.architectureImageUrl] : []}
+                    onChange={(urls) => setEditingItem((item: any) => ({ ...item, architectureImageUrl: urls[0] ?? null }))}
                   />
 
                   <RelationalCombobox
@@ -360,15 +425,11 @@ export function EntityTableClient({
                     onChange={(ids) => setEditingItem({ ...editingItem, skillIds: ids })}
                   />
 
-                  <div>
-                    <label className="block text-brand-dark font-semibold mb-1">Deep-Dive Markdown Case Study</label>
-                    <textarea
-                      rows={6}
-                      value={editingItem.deepDiveMarkdown}
-                      onChange={(e) => setEditingItem({ ...editingItem, deepDiveMarkdown: e.target.value })}
-                      className="w-full px-3 py-2 bg-[#FAF9F6] border border-border rounded-xl text-brand-dark focus:bg-white focus:border-brand-dark transition font-mono"
-                    />
-                  </div>
+                  <MarkdownField
+                    label="Deep-Dive Markdown Case Study"
+                    value={editingItem.deepDiveMarkdown}
+                    onChange={(deepDiveMarkdown) => setEditingItem({ ...editingItem, deepDiveMarkdown })}
+                  />
                 </>
               )}
 
@@ -427,10 +488,31 @@ export function EntityTableClient({
                       <input
                         type="date"
                         value={editingItem.endDate || ''}
-                        onChange={(e) => setEditingItem({ ...editingItem, endDate: e.target.value || null })}
+                        onChange={(e) => setEditingItem({ ...editingItem, endDate: e.target.value || null, isCurrent: false })}
                         className="w-full px-3 py-2 bg-[#FAF9F6] border border-border rounded-xl text-brand-dark focus:bg-white focus:border-brand-dark transition"
                       />
                     </div>
+                  </div>
+
+                  <label className="flex items-center gap-2 text-brand-dark font-semibold">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(editingItem.isCurrent)}
+                      onChange={(e) => setEditingItem({ ...editingItem, isCurrent: e.target.checked, endDate: e.target.checked ? null : editingItem.endDate })}
+                      className="w-4 h-4 accent-[#111]"
+                    />
+                    I currently work here
+                  </label>
+
+                  <div>
+                    <label className="block text-brand-dark font-semibold mb-1">Location</label>
+                    <input
+                      type="text"
+                      required
+                      value={editingItem.location}
+                      onChange={(e) => setEditingItem({ ...editingItem, location: e.target.value })}
+                      className="w-full px-3 py-2 bg-[#FAF9F6] border border-border rounded-xl text-brand-dark focus:bg-white focus:border-brand-dark transition"
+                    />
                   </div>
 
                   <div>
@@ -440,6 +522,16 @@ export function EntityTableClient({
                       required
                       value={editingItem.description}
                       onChange={(e) => setEditingItem({ ...editingItem, description: e.target.value })}
+                      className="w-full px-3 py-2 bg-[#FAF9F6] border border-border rounded-xl text-brand-dark focus:bg-white focus:border-brand-dark transition"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-brand-dark font-semibold mb-1">Highlights (one per line, the first 2 appear on the site)</label>
+                    <textarea
+                      rows={4}
+                      value={(editingItem.highlights ?? []).join('\n')}
+                      onChange={(e) => setEditingItem({ ...editingItem, highlights: e.target.value.split('\n') })}
                       className="w-full px-3 py-2 bg-[#FAF9F6] border border-border rounded-xl text-brand-dark focus:bg-white focus:border-brand-dark transition"
                     />
                   </div>
@@ -471,8 +563,7 @@ export function EntityTableClient({
                       value={editingItem.name}
                       onChange={(e) => {
                         const name = e.target.value;
-                        const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
-                        setEditingItem({ ...editingItem, name, slug });
+                        setEditingItem({ ...editingItem, name, slug: slugify(name) });
                       }}
                       className="w-full px-3 py-2 bg-[#FAF9F6] border border-border rounded-xl text-brand-dark focus:bg-white focus:border-brand-dark transition"
                     />
@@ -556,6 +647,27 @@ export function EntityTableClient({
                     />
                   </div>
 
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-brand-dark font-semibold mb-1">Credential ID</label>
+                      <input
+                        type="text"
+                        value={editingItem.credentialId || ''}
+                        onChange={(e) => setEditingItem({ ...editingItem, credentialId: e.target.value || null })}
+                        className="w-full px-3 py-2 bg-[#FAF9F6] border border-border rounded-xl text-brand-dark focus:bg-white focus:border-brand-dark transition"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-brand-dark font-semibold mb-1">Expiry Date</label>
+                      <input
+                        type="date"
+                        value={editingItem.expiryDate || ''}
+                        onChange={(e) => setEditingItem({ ...editingItem, expiryDate: e.target.value || null })}
+                        className="w-full px-3 py-2 bg-[#FAF9F6] border border-border rounded-xl text-brand-dark focus:bg-white focus:border-brand-dark transition"
+                      />
+                    </div>
+                  </div>
+
                   <ImagesField
                     label="Certificate Image"
                     max={1}
@@ -602,6 +714,37 @@ export function EntityTableClient({
                         type="text"
                         value={editingItem.gpa || ''}
                         onChange={(e) => setEditingItem({ ...editingItem, gpa: e.target.value || null })}
+                        className="w-full px-3 py-2 bg-[#FAF9F6] border border-border rounded-xl text-brand-dark focus:bg-white focus:border-brand-dark transition"
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-brand-dark font-semibold mb-1">Field of Study</label>
+                    <input
+                      type="text"
+                      required
+                      value={editingItem.fieldOfStudy}
+                      onChange={(e) => setEditingItem({ ...editingItem, fieldOfStudy: e.target.value })}
+                      className="w-full px-3 py-2 bg-[#FAF9F6] border border-border rounded-xl text-brand-dark focus:bg-white focus:border-brand-dark transition"
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-brand-dark font-semibold mb-1">Start Date</label>
+                      <input
+                        type="date"
+                        required
+                        value={editingItem.startDate}
+                        onChange={(e) => setEditingItem({ ...editingItem, startDate: e.target.value })}
+                        className="w-full px-3 py-2 bg-[#FAF9F6] border border-border rounded-xl text-brand-dark focus:bg-white focus:border-brand-dark transition"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-brand-dark font-semibold mb-1">End Date (empty = present)</label>
+                      <input
+                        type="date"
+                        value={editingItem.endDate || ''}
+                        onChange={(e) => setEditingItem({ ...editingItem, endDate: e.target.value || null })}
                         className="w-full px-3 py-2 bg-[#FAF9F6] border border-border rounded-xl text-brand-dark focus:bg-white focus:border-brand-dark transition"
                       />
                     </div>
@@ -722,6 +865,27 @@ export function EntityTableClient({
                       />
                     </div>
                   </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-brand-dark font-semibold mb-1">Start Date</label>
+                      <input
+                        type="date"
+                        required
+                        value={editingItem.startDate}
+                        onChange={(e) => setEditingItem({ ...editingItem, startDate: e.target.value })}
+                        className="w-full px-3 py-2 bg-[#FAF9F6] border border-border rounded-xl text-brand-dark focus:bg-white focus:border-brand-dark transition"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-brand-dark font-semibold mb-1">End Date (empty = present)</label>
+                      <input
+                        type="date"
+                        value={editingItem.endDate || ''}
+                        onChange={(e) => setEditingItem({ ...editingItem, endDate: e.target.value || null })}
+                        className="w-full px-3 py-2 bg-[#FAF9F6] border border-border rounded-xl text-brand-dark focus:bg-white focus:border-brand-dark transition"
+                      />
+                    </div>
+                  </div>
                   <div>
                     <label className="block text-brand-dark font-semibold mb-1">Description</label>
                     <textarea
@@ -740,10 +904,28 @@ export function EntityTableClient({
                 </>
               )}
 
+              <label className="flex items-center gap-2 text-brand-dark font-semibold">
+                <input
+                  type="checkbox"
+                  checked={editingItem.isPublished !== false}
+                  onChange={(e) => setEditingItem({ ...editingItem, isPublished: e.target.checked })}
+                  className="w-4 h-4 accent-[#111]"
+                />
+                Published (untick to keep it as a draft, hidden from the site)
+              </label>
+
+              {problems.length > 0 && (
+                <ul role="alert" className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 space-y-1">
+                  {problems.map((problem) => (
+                    <li key={problem}>{problem}</li>
+                  ))}
+                </ul>
+              )}
+
               <div className="flex items-center justify-end gap-3 pt-4 border-t border-border">
                 <button
                   type="button"
-                  onClick={() => setIsModalOpen(false)}
+                  onClick={closeForm}
                   className="px-5 py-2.5 rounded-full bg-white border border-border hover:bg-surface-elevated text-brand-dark font-medium transition"
                 >
                   Cancel
@@ -754,7 +936,7 @@ export function EntityTableClient({
                   className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-brand-dark hover:bg-neutral-800 text-white font-semibold transition shadow-sm disabled:opacity-50"
                 >
                   {isSaving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                  {isSaving ? 'Committing...' : 'Save & Publish'}
+                  {isSaving ? 'Saving...' : editingItem.isPublished !== false ? 'Save & Publish' : 'Save Draft'}
                 </button>
               </div>
             </form>

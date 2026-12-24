@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { MAX_UPLOAD_BYTES, MAX_UPLOAD_MB } from '@/lib/media';
 import { UploadCloud, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
 
 export function FileUploader({
@@ -18,6 +19,11 @@ export function FileUploader({
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    if (file.size > MAX_UPLOAD_BYTES) {
+      setError(`This file is ${(file.size / 1024 / 1024).toFixed(1)} MB. The maximum is ${MAX_UPLOAD_MB} MB.`);
+      e.target.value = '';
+      return;
+    }
 
     setIsUploading(true);
     setError(null);
@@ -86,7 +92,7 @@ export function FileUploader({
         />
       </label>
 
-      <p className="text-[11px] text-brand-muted">PNG, JPG, WEBP, or SVG</p>
+      <p className="text-[11px] text-brand-muted">PNG, JPG, WEBP, or SVG, up to {MAX_UPLOAD_MB} MB</p>
 
       {currentUrl && (
         <p className="flex items-center gap-1.5 min-w-0 text-brand-muted">

@@ -2,9 +2,10 @@
 
 import { useState } from 'react';
 import { toMediaUrl } from '@/lib/media';
+import { StatusBanner, type Status } from '@/components/admin/status-banner';
 import { FileUploader } from '@/components/admin/file-uploader';
 import { saveSiteSettingsAction } from '@/actions/settings';
-import { Check, Loader2, User, Sparkles } from 'lucide-react';
+import { Loader2, User, Sparkles } from 'lucide-react';
 import Image from 'next/image';
 
 interface ProfileData {
@@ -18,7 +19,7 @@ interface ProfileData {
 export function ProfileEditorClient({ initialData }: { initialData: ProfileData }) {
   const [profile, setProfile] = useState<ProfileData>(initialData);
   const [isSaving, setIsSaving] = useState(false);
-  const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [statusMessage, setStatusMessage] = useState<Status | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -27,9 +28,9 @@ export function ProfileEditorClient({ initialData }: { initialData: ProfileData 
 
     try {
       await saveSiteSettingsAction(profile);
-      setStatusMessage('Profile and photo updated successfully! Changes are live on the homepage.');
+      setStatusMessage({ text: 'Profile saved. Changes are live on the homepage.' });
     } catch (err: any) {
-      alert(`Error saving profile: ${err.message || 'Unknown error'}`);
+      setStatusMessage({ text: `Could not save the profile. ${err.message || ''}`, isError: true });
     } finally {
       setIsSaving(false);
     }
@@ -37,12 +38,6 @@ export function ProfileEditorClient({ initialData }: { initialData: ProfileData 
 
   return (
     <form onSubmit={handleSubmit} className="space-y-8 max-w-3xl">
-      {statusMessage && (
-        <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium flex items-center gap-2">
-          <Check className="w-4 h-4 shrink-0 text-emerald-600" /> {statusMessage}
-        </div>
-      )}
-
       {/* Portrait Photo Section */}
       <div className="bg-white rounded-3xl border border-border p-8 shadow-sm space-y-6">
         <div>
@@ -148,6 +143,9 @@ export function ProfileEditorClient({ initialData }: { initialData: ProfileData 
           />
         </div>
       </div>
+
+      {/* Next to the button, so it is visible after pressing it */}
+      <StatusBanner status={statusMessage} />
 
       {/* Save Button */}
       <div className="flex justify-end">

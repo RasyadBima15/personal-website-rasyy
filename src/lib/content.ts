@@ -1,6 +1,7 @@
 import { eq } from 'drizzle-orm';
 import { db } from '@/db';
 import { siteContent } from '@/db/schema';
+import { contactSchema, DEFAULT_CONTACT, type Contact } from './contact';
 import { DEFAULT_EXPERTISE, expertiseSchema, type Expertise } from './expertise';
 import { DEFAULT_STATS, statsSchema, type Stats } from './stats';
 
@@ -24,5 +25,16 @@ export async function getStats(): Promise<Stats> {
   } catch (err) {
     console.warn('Could not read the statistics content:', err);
     return DEFAULT_STATS;
+  }
+}
+
+export async function getContact(): Promise<Contact> {
+  try {
+    const [row] = await db.select().from(siteContent).where(eq(siteContent.key, 'contact')).limit(1);
+    const parsed = contactSchema.safeParse(row?.value);
+    return parsed.success ? parsed.data : DEFAULT_CONTACT;
+  } catch (err) {
+    console.warn('Could not read the contact settings:', err);
+    return DEFAULT_CONTACT;
   }
 }

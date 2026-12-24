@@ -16,12 +16,12 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
     }
 
-    const { filename, mimeType } = await req.json();
+    const { filename, mimeType, fileSize } = await req.json();
     if (!filename || !mimeType) {
       return NextResponse.json({ error: 'Filename and mimeType are required' }, { status: 400 });
     }
 
-    const signedData = await generatePresignedUploadUrl(filename, mimeType);
+    const signedData = await generatePresignedUploadUrl(filename, mimeType, fileSize);
     return NextResponse.json(signedData);
   } catch (error: any) {
     console.error('Error generating presigned upload URL:', error);

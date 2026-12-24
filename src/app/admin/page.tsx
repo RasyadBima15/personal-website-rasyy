@@ -2,41 +2,69 @@ import { db } from '@/db';
 import * as schema from '@/db/schema';
 import Link from 'next/link';
 import { ENTITY_CONFIGS } from '@/config/entities';
-import { ArrowRight, Database, Server, HardDrive, CheckCircle2 } from 'lucide-react';
+import { CleanupButton } from '@/components/admin/cleanup-button';
+import { getDatabaseStatus, getStorageStatus } from '@/lib/system-status';
+import { formatBytes } from '@/lib/unused-files';
+import { ArrowRight, Database, EyeOff, HardDrive } from 'lucide-react';
 
 export const dynamic = 'force-dynamic';
 
-export default async function AdminDashboardPage() {
-  const [
-    skillsCount,
-    expCount,
-    projCount,
-    eduCount,
-    certCount,
-    awardCount,
-    langCount,
-    orgCount,
-  ] = await Promise.all([
-    db.select().from(schema.nicheSkills),
-    db.select().from(schema.workExperiences),
-    db.select().from(schema.projects),
-    db.select().from(schema.education),
-    db.select().from(schema.certifications),
-    db.select().from(schema.honorsAwards),
-    db.select().from(schema.languages),
-    db.select().from(schema.organizations),
-  ]);
+const TABLES = {
+  skills: schema.nicheSkills,
+  experiences: schema.workExperiences,
+  projects: schema.projects,
+  education: schema.education,
+  certifications: schema.certifications,
+  awards: schema.honorsAwards,
+  languages: schema.languages,
+  organizations: schema.organizations,
+};
 
-  const counts: Record<string, number> = {
-    skills: skillsCount.length,
-    experiences: expCount.length,
-    projects: projCount.length,
-    education: eduCount.length,
-    certifications: certCount.length,
-    awards: awardCount.length,
-    languages: langCount.length,
-    organizations: orgCount.length,
-  };
+// Only the published flag is read. An unreachable table is left out instead of breaking the page.
+async function getCounts() {
+  const counts: Record<string, { total: number; drafts: number }> = {};
+  await Promise.all(
+    Object.entries(TABLES).map(async ([key, value]) => {
+      const table = value as typeof schema.projects;
+      try {
+        const rows = await db.select({ isPublished: table.isPublished }).from(table);
+        counts[key] = { total: rows.length, drafts: rows.filter((row) => !row.isPublished).length };
+      } catch (err) {
+        console.warn(`Could not count ${key}:`, err);
+      }
+    })
+  );
+  return counts;
+}
+
+export default async function AdminDashboardPage() {
+  const [counts, database, storage] = await Promise.all([getCounts(), getDatabaseStatus(), getStorageStatus()]);
+  const drafts = Object.values(counts).reduce((sum, count) => sum + count.drafts, 0);
+
+  const statusCards = [
+    {
+      icon: Database,
+      label: 'Database',
+      value: database ? 'Connected' : 'Not connected',
+      isOk: Boolean(database),
+      detail: database && `${formatBytes(database.bytes)} of 1 GB used`,
+    },
+    {
+      icon: HardDrive,
+      label: 'Image storage (R2)',
+      value: storage ? 'Connected' : 'Not connected',
+      isOk: Boolean(storage),
+      detail: storage && `${storage.count} files, ${formatBytes(storage.bytes)} of 10 GB used`,
+      action: storage?.unused && <CleanupButton count={storage.unused.count} size={formatBytes(storage.unused.bytes)} />,
+    },
+    {
+      icon: EyeOff,
+      label: 'Drafts',
+      value: String(drafts),
+      isOk: true,
+      detail: drafts ? 'Hidden from the public site' : 'Everything is published',
+    },
+  ];
 
   return (
     <div className="max-w-5xl space-y-10">
@@ -53,37 +81,21 @@ export default async function AdminDashboardPage() {
         </p>
       </div>
 
-      {/* System Status Metrics */}
+      {/* System Status */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="p-5 rounded-3xl bg-white border border-border shadow-sm flex items-center gap-4">
-          <div className="w-10 h-10 rounded-2xl bg-warm-apricot flex items-center justify-center text-amber-900 shrink-0">
-            <Database className="w-5 h-5" />
+        {statusCards.map(({ icon: Icon, label, value, isOk, detail, action }) => (
+          <div key={label} className="p-5 rounded-3xl bg-white border border-border shadow-sm flex items-start gap-4">
+            <div className="w-10 h-10 rounded-2xl bg-warm-apricot flex items-center justify-center text-amber-900 shrink-0">
+              <Icon className="w-5 h-5" />
+            </div>
+            <div className="min-w-0 space-y-0.5">
+              <p className="text-xs font-mono text-brand-muted uppercase">{label}</p>
+              <p className={`text-sm font-bold ${isOk ? 'text-brand-dark' : 'text-red-600'}`}>{value}</p>
+              {detail && <p className="text-[11px] text-brand-muted">{detail}</p>}
+              {action}
+            </div>
           </div>
-          <div>
-            <p className="text-xs font-mono text-brand-muted uppercase">Database Engine</p>
-            <p className="text-sm font-bold text-brand-dark">Neon Postgres (Live)</p>
-          </div>
-        </div>
-
-        <div className="p-5 rounded-3xl bg-white border border-border shadow-sm flex items-center gap-4">
-          <div className="w-10 h-10 rounded-2xl bg-warm-apricot flex items-center justify-center text-amber-900 shrink-0">
-            <Server className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-xs font-mono text-brand-muted uppercase">Cache Invalidation</p>
-            <p className="text-sm font-bold text-brand-dark">Instant On-Demand ISR</p>
-          </div>
-        </div>
-
-        <div className="p-5 rounded-3xl bg-white border border-border shadow-sm flex items-center gap-4">
-          <div className="w-10 h-10 rounded-2xl bg-warm-apricot flex items-center justify-center text-amber-900 shrink-0">
-            <HardDrive className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-xs font-mono text-brand-muted uppercase">Storage Pipeline</p>
-            <p className="text-sm font-bold text-brand-dark">Cloudflare R2 Direct</p>
-          </div>
-        </div>
+        ))}
       </div>
 
       {/* Domain Entities Grid */}
@@ -94,7 +106,7 @@ export default async function AdminDashboardPage() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {Object.entries(ENTITY_CONFIGS).map(([key, cfg]) => {
-            const count = counts[key] ?? 0;
+            const count = counts[key];
             return (
               <Link
                 key={key}
@@ -103,13 +115,13 @@ export default async function AdminDashboardPage() {
               >
                 <div>
                   <span className="text-3xl font-display font-extrabold text-brand-dark">
-                    {count}
+                    {count?.total ?? '?'}
                   </span>
                   <p className="text-xs font-bold text-brand-dark mt-1 group-hover:text-warm-orange transition">
                     {cfg.plural}
                   </p>
                   <p className="text-[11px] text-brand-muted line-clamp-1 mt-0.5">
-                    {cfg.singular} records
+                    {cfg.singular} records{count?.drafts ? `, ${count.drafts} draft` : ''}
                   </p>
                 </div>
 

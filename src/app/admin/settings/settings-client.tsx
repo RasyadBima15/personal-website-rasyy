@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { saveFeatureSettingsAction } from '@/actions/features';
+import { contactSchema, type Contact } from '@/lib/contact';
 
 const LINK_FIELDS = [
   { key: 'resumeUrl', label: 'CV link (PDF)', hint: 'Used by the CV buttons. Leave empty to hide them.', placeholder: 'https://drive.google.com/file/d/...' },
@@ -9,19 +10,37 @@ const LINK_FIELDS = [
   { key: 'linkedinUrl', label: 'LinkedIn link', hint: 'Shown in the hero and footer. Leave empty to hide it.', placeholder: 'https://www.linkedin.com/in/...' },
 ] as const;
 
+const CONTACT_FIELDS = [
+  { key: 'email', label: 'Email', hint: 'Used by the Contact and Email buttons. Leave empty to hide them.', type: 'email', max: 200 },
+  { key: 'seoTitle', label: 'Site title', hint: 'Browser tab, Google result, and link previews. Around 60 characters is ideal.', type: 'text', max: 100 },
+  { key: 'seoDescription', label: 'Site description', hint: 'Shown under the title in Google and link previews. Around 155 characters is ideal.', type: 'textarea', max: 300 },
+] as const;
+
 export function SettingsClient({
   initialAiMatcherEnabled,
   initialLinks,
+  initialContact,
 }: {
   initialAiMatcherEnabled: boolean;
   initialLinks: { resumeUrl: string; githubUrl: string; linkedinUrl: string };
+  initialContact: Contact;
 }) {
   const [links, setLinks] = useState(initialLinks);
+  const [contact, setContact] = useState(initialContact);
   const [enabled, setEnabled] = useState(initialAiMatcherEnabled);
   const [isSaving, setIsSaving] = useState(false);
   const [message, setMessage] = useState('');
 
   const handleSave = async () => {
+    // Checked here because production builds hide the message of server errors
+    const checked = contactSchema.safeParse(contact);
+    if (!checked.success) {
+      const issue = checked.error.issues[0];
+      const nested = 'unionErrors' in issue ? issue.unionErrors.at(-1)?.issues[0] : undefined;
+      setMessage((nested ?? issue).message);
+      return;
+    }
+
     setIsSaving(true);
     setMessage('');
     try {
@@ -30,6 +49,7 @@ export function SettingsClient({
         resumeUrl: links.resumeUrl.trim(),
         githubUrl: links.githubUrl.trim(),
         linkedinUrl: links.linkedinUrl.trim(),
+        contact: checked.data,
       });
       setMessage('Saved.');
     } catch (err) {
@@ -71,6 +91,23 @@ export function SettingsClient({
           />
         </label>
       ))}
+
+      {CONTACT_FIELDS.map(({ key, label, hint, type, max }) => {
+        const inputProps = {
+          value: contact[key],
+          maxLength: max,
+          onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+            setContact({ ...contact, [key]: e.target.value }),
+          className: 'w-full px-3 py-2 rounded-xl border border-border text-xs text-brand-dark',
+        };
+        return (
+          <label key={key} className="block p-5 rounded-2xl bg-white border border-border">
+            <span className="block text-sm font-bold text-brand-dark">{label}</span>
+            <span className="block text-xs text-brand-muted mt-1 mb-3">{hint}</span>
+            {type === 'textarea' ? <textarea rows={3} {...inputProps} /> : <input type={type} {...inputProps} />}
+          </label>
+        );
+      })}
 
       <div className="flex items-center gap-3">
         <button

@@ -57,7 +57,8 @@ export async function saveSiteSettingsAction(data: z.infer<typeof siteSettingsSc
       });
 
     revalidateTag('portfolio');
-    revalidatePath('/');
+    // The name is also in the navbar and footer
+    revalidatePath('/', 'layout');
     revalidatePath('/admin/profile');
     return { success: true };
   });

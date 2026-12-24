@@ -11,23 +11,26 @@ Urutan isi: hero, kartu statistik, Expertise, Projects, Experience, Certificatio
 ### Tampilan
 - **Navbar** (`site-nav.tsx`): tautan ke tiap seksi, menandai seksi yang sedang dibuka. Di bawah lebar `lg` menjadi menu hamburger. Expertise disembunyikan kalau tidak ada kartu.
 - **Hero** (`hero.tsx`): foto di tengah, "Hey, there" di belakang kepala, bagian bawah foto memudar. Pakai foto PNG transparan. Bahu yang terpotong di file akan terlihat lurus. Tanpa foto, areanya kosong.
-- **Footer** (`layout.tsx`): Email, GitHub, LinkedIn, CV. Navbar dan footer disembunyikan di `/admin`.
+- **Footer** (`layout.tsx`): nama, Email, GitHub, LinkedIn, CV. Navbar dan footer disembunyikan di `/admin`.
 - **Animasi**: teks hero pakai CSS (`globals.css`), elemen ber-`data-reveal` muncul saat digulir (`reveal-on-scroll.tsx`). Animasi mati kalau perangkat meminta *reduced motion*.
 
 ## Yang bisa diatur dari admin
 | Halaman | Isi |
 |---|---|
-| `/admin/profile` | foto, nama, headline, subheadline, status ketersediaan |
+| `/admin` | status database dan R2, jumlah draft, tombol "Clean up" |
+| `/admin/profile` | foto, nama (juga di navbar dan footer), headline, subheadline, status ketersediaan |
 | `/admin/statistics` | kartu angka di bawah hero (angka, label, keterangan; maksimal 4) |
 | `/admin/expertise` | judul, pengantar, kartu (tambah, hapus, urutkan, maksimal 8) |
-| `/admin/settings` | saklar AI Matcher, link CV (PDF), GitHub, LinkedIn. Link wajib `https`, kosong berarti disembunyikan |
+| `/admin/settings` | saklar AI Matcher, link CV (PDF), GitHub, LinkedIn. Link wajib `https`, kosong berarti disembunyikan. Juga email, serta judul dan deskripsi situs untuk tab browser, Google, dan pratinjau link |
 | `/admin/[entity]` | proyek, pengalaman, skill, sertifikasi, dan data lain |
 
-Gambar di form `/admin/[entity]`: sertifikasi 1 gambar; pengalaman, penghargaan, dan organisasi sampai 5 gambar (bisa digeser urutannya dan dihapus). Di halaman publik tampil sebagai thumbnail yang bisa diperbesar (`image-gallery.tsx`).
+Gambar di form `/admin/[entity]`: proyek dan sertifikasi 1 gambar; pengalaman, penghargaan, dan organisasi sampai 5 gambar (bisa digeser urutannya dan dihapus). Di halaman publik tampil sebagai thumbnail yang bisa diperbesar (`image-gallery.tsx`).
 
-Urutan sertifikasi diatur dengan tombol panah di `/admin/certifications`. Sertifikat bergambar selalu tampil lebih dulu, jadi panah hanya menukar urutan sesama kelompok (`lib/certifications.ts`).
+Urutan semua jenis data diatur dengan tombol panah di tabel `/admin/[entity]`, dan sama dengan urutan di halaman publik. Khusus sertifikasi, yang bergambar selalu tampil lebih dulu, jadi panah hanya menukar urutan sesama kelompok (`lib/certifications.ts`).
 
-Expertise dan Statistics disimpan di tabel `site_content`. Sebelum pernah disimpan, yang tampil isi bawaan di `lib/expertise.ts` dan `lib/stats.ts`.
+Centang **Published** dilepas berarti draft: data tersimpan tetapi tidak tampil di halaman publik, dan halaman detail proyeknya tidak bisa dibuka.
+
+Expertise, Statistics, serta email dan teks SEO disimpan di tabel `site_content`. Sebelum pernah disimpan, yang tampil isi bawaan di `lib/expertise.ts`, `lib/stats.ts`, dan `lib/contact.ts`.
 
 ## Detail proyek (`/projects/[slug]`)
 `generateStaticParams` membuat daftar halaman saat build. Markdown dibersihkan dengan `rehype-sanitize` sebelum ditampilkan.
@@ -52,7 +55,11 @@ sequenceDiagram
   A->>D: hapus lalu isi ulang relasi
   A->>A: revalidatePath
 ```
-Setiap jenis konten punya pasangan `save...Action` dan `delete...Action` di `actions/entities.ts`.
+Setiap jenis konten punya pasangan `save...Action` dan `delete...Action` di `actions/entities.ts`. Urutan disimpan lewat `reorderEntitiesAction`.
+
+Sebelum dikirim, form diperiksa dulu di browser (`lib/entity-form.ts`) dengan skema Zod yang sama. Alasannya, versi produksi Next.js menyembunyikan isi pesan error dari Server Action. Server tetap memeriksa ulang.
+
+Konfirmasi hapus dan peringatan perubahan yang belum disimpan memakai `useConfirm` (`components/admin/confirm-dialog.tsx`). Peringatan saat menutup tab memakai kotak bawaan browser, yang tidak bisa diubah tampilannya.
 
 ## Upload gambar
 1. `FileUploader` meminta URL ke `/api/admin/assets/sign-upload` (hanya admin).
@@ -60,12 +67,15 @@ Setiap jenis konten punya pasangan `save...Action` dan `delete...Action` di `act
 3. Browser mengirim file langsung ke R2, tidak lewat server.
 4. Alamat `/api/media/...` disimpan saat Anda menekan Save.
 
-Jenis file: WEBP, PNG, JPG, SVG, PDF.
+Jenis file: WEBP, PNG, JPG, SVG, maksimal 5 MB (`MAX_UPLOAD_MB` di `lib/media.ts`). Ukuran file ikut ditandatangani di presigned URL, jadi batasnya berlaku di server juga.
 
 ### Menampilkan gambar
 Gambar disajikan lewat website sendiri di `/api/media/uploads/...`, yang mengambil file dari R2 di sisi server. Alasannya, `r2.dev` tidak bisa dijangkau dari sebagian jaringan. URL lama `r2.dev` di database diubah saat ditampilkan (`lib/media.ts`), jadi tidak perlu upload ulang.
 
 Saat gambar diganti atau datanya dihapus, file lama di R2 ikut dihapus (profil, proyek, sertifikat, pengalaman, penghargaan, organisasi). URL di luar R2 tidak disentuh.
+
+### Membersihkan gambar yang tidak dipakai
+Gambar yang diunggah tetapi batal disimpan tertinggal di R2. Kartu Storage di dashboard menghitungnya, dan tombol "Clean up" menghapusnya secara permanen. Sebuah file dianggap tidak dipakai kalau namanya tidak ada di data tersimpan mana pun (termasuk link di dalam Markdown) dan umurnya lebih dari 24 jam. Gambar yang hanya dipakai di luar website ini juga dianggap tidak dipakai.
 
 ## Filter skill
 `skill-filter.tsx` menyaring proyek, pengalaman, dan sertifikasi di browser berdasarkan `skillIds`.
@@ -81,6 +91,3 @@ Cara kerja **sekarang** (`lib/embeddings.ts`):
 3. Vektor lowongan dibandingkan dengan vektor proyek memakai cosine similarity.
 
 Ini pencocokan kata, **bukan** pemahaman makna. Model `all-MiniLM-L6-v2` belum dipasang, walaupun paket `@xenova/transformers` sudah ada di `package.json`.
-
-## API resume
-`GET /api/v1/resume.json` mengembalikan profil dalam format JSON-LD. Publik tanpa login.

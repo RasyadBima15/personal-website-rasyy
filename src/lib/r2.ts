@@ -1,6 +1,6 @@
 import { S3Client, PutObjectCommand, CopyObjectCommand, DeleteObjectCommand } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
-import { MEDIA_PREFIX } from './media';
+import { MAX_UPLOAD_BYTES, MAX_UPLOAD_MB, MEDIA_PREFIX } from './media';
 
 const R2_ACCOUNT_ID = process.env.R2_ACCOUNT_ID || '';
 const R2_ACCESS_KEY_ID = process.env.R2_ACCESS_KEY_ID || '';
@@ -22,12 +22,14 @@ const ALLOWED_MIME_TYPES = [
   'image/png',
   'image/jpeg',
   'image/svg+xml',
-  'application/pdf',
 ];
 
-export async function generatePresignedUploadUrl(filename: string, mimeType: string) {
+export async function generatePresignedUploadUrl(filename: string, mimeType: string, fileSize: number) {
   if (!ALLOWED_MIME_TYPES.includes(mimeType)) {
-    throw new Error(`Disallowed file type: ${mimeType}. Allowed formats: WEBP, PNG, JPG, SVG, PDF.`);
+    throw new Error(`Disallowed file type: ${mimeType}. Allowed formats: WEBP, PNG, JPG, SVG.`);
+  }
+  if (!Number.isInteger(fileSize) || fileSize <= 0 || fileSize > MAX_UPLOAD_BYTES) {
+    throw new Error(`Images can be at most ${MAX_UPLOAD_MB} MB.`);
   }
 
   const cleanFilename = filename.toLowerCase().replace(/[^a-z0-9.-]+/g, '-');
@@ -38,6 +40,8 @@ export async function generatePresignedUploadUrl(filename: string, mimeType: str
     Bucket: R2_BUCKET_NAME,
     Key: stagingKey,
     ContentType: mimeType,
+    // Signed into the URL, so R2 rejects a file of any other size
+    ContentLength: fileSize,
   });
 
   // URL valid for 5 minutes

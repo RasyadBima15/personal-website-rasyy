@@ -38,7 +38,7 @@ export async function saveProjectAction(data: unknown) {
 
       if (
         existing?.architectureImageUrl &&
-        val.architectureImageUrl &&
+        val.architectureImageUrl !== undefined &&
         existing.architectureImageUrl !== val.architectureImageUrl
       ) {
         await deleteR2Asset(existing.architectureImageUrl);
@@ -386,20 +386,6 @@ export async function deleteCertificationAction(id: string) {
   });
 }
 
-export async function reorderCertificationsAction(ids: string[]) {
-  return authenticatedAction(z.object({ ids: z.array(z.string().uuid()).min(1) }), { ids }, async (val) => {
-    await Promise.all(
-      val.ids.map((id, index) =>
-        db.update(schema.certifications).set({ displayOrder: index + 1 }).where(eq(schema.certifications.id, id))
-      )
-    );
-    revalidateTag('portfolio');
-    revalidatePath('/');
-    revalidatePath('/admin/certifications');
-    return { success: true };
-  });
-}
-
 // -----------------------------------------------------------------------------
 // 5. Education Actions
 // -----------------------------------------------------------------------------
@@ -654,6 +640,39 @@ export async function deleteOrganizationAction(id: string) {
     revalidateTag('portfolio');
     revalidatePath('/');
     revalidatePath('/admin/organizations');
+    return { success: true };
+  });
+}
+
+// -----------------------------------------------------------------------------
+// 9. Display Order
+// -----------------------------------------------------------------------------
+const ENTITY_TABLES = {
+  projects: schema.projects,
+  experiences: schema.workExperiences,
+  skills: schema.nicheSkills,
+  certifications: schema.certifications,
+  education: schema.education,
+  awards: schema.honorsAwards,
+  languages: schema.languages,
+  organizations: schema.organizations,
+};
+
+const reorderSchema = z.object({
+  entity: z.enum(Object.keys(ENTITY_TABLES) as [keyof typeof ENTITY_TABLES]),
+  ids: z.array(z.string().uuid()).min(1),
+});
+
+export async function reorderEntitiesAction(entity: string, ids: string[]) {
+  return authenticatedAction(reorderSchema, { entity, ids } as z.infer<typeof reorderSchema>, async (val) => {
+    // Every table here has the same id and display_order columns
+    const table = ENTITY_TABLES[val.entity] as typeof schema.projects;
+    await Promise.all(
+      val.ids.map((id, index) => db.update(table).set({ displayOrder: index + 1 }).where(eq(table.id, id)))
+    );
+    revalidateTag('portfolio');
+    revalidatePath('/');
+    revalidatePath(`/admin/${val.entity}`);
     return { success: true };
   });
 }

@@ -13,6 +13,7 @@ interface HeroProps {
   resumeUrl?: string | null;
   githubUrl?: string | null;
   linkedinUrl?: string | null;
+  email?: string | null;
 }
 
 export function Hero({
@@ -24,6 +25,7 @@ export function Hero({
   resumeUrl,
   githubUrl,
   linkedinUrl,
+  email,
 }: HeroProps = {}) {
   const resolvedName = fullName || 'Rasyad Bimasatya';
   const resolvedHeadline = headline || 'Backend & AI Engineer';
@@ -123,12 +125,14 @@ export function Hero({
                 <Linkedin className="w-4 h-4" /> LinkedIn
               </a>
             )}
-            <a
-              href="mailto:rasyadbimasatya04@gmail.com"
-              className="flex items-center gap-1.5 text-brand-dark hover:text-warm-orange transition"
-            >
-              <Mail className="w-4 h-4" /> Email
-            </a>
+            {email && (
+              <a
+                href={`mailto:${email}`}
+                className="flex items-center gap-1.5 text-brand-dark hover:text-warm-orange transition"
+              >
+                <Mail className="w-4 h-4" /> Email
+              </a>
+            )}
           </div>
 
           <div className="flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto">

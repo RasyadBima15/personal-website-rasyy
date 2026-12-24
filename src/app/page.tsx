@@ -4,7 +4,7 @@ import * as schema from '@/db/schema';
 import { eq, asc, getTableColumns } from 'drizzle-orm';
 import { ImageGallery } from '@/components/public/image-gallery';
 import { Hero } from '@/components/public/hero';
-import { getExpertise, getStats } from '@/lib/content';
+import { getContact, getExpertise, getStats } from '@/lib/content';
 import { RevealOnScroll } from '@/components/public/reveal-on-scroll';
 import { SemanticSearch } from '@/components/public/semantic-search';
 import { SkillFilter } from '@/components/public/skill-filter';
@@ -112,6 +112,7 @@ export default async function HomePage() {
 
   const expertise = await getExpertise();
   const stats = await getStats();
+  const { email } = await getContact();
 
   return (
     <div className="space-y-12 pb-12">
@@ -126,6 +127,7 @@ export default async function HomePage() {
         resumeUrl={settings?.resumeUrl}
         githubUrl={settings?.githubUrl}
         linkedinUrl={settings?.linkedinUrl}
+        email={email}
       />
 
       {/* 2. Key Metrics & Impact Banner (edited in /admin/statistics) */}

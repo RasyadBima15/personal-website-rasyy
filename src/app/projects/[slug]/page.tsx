@@ -5,15 +5,14 @@ import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
 import { toMediaUrl } from '@/lib/media';
-import ReactMarkdown from 'react-markdown';
-import rehypeSanitize from 'rehype-sanitize';
+import { MarkdownContent } from '@/components/markdown-content';
 import { ArrowLeft, ArrowUpRight, Github, ExternalLink, Calendar, Layers } from 'lucide-react';
 
 export const revalidate = 3600; // 1-hour ISR cache
 
 export async function generateStaticParams() {
   try {
-    const projs = await db.select({ slug: schema.projects.slug }).from(schema.projects);
+    const projs = await db.select({ slug: schema.projects.slug }).from(schema.projects).where(eq(schema.projects.isPublished, true));
     return projs.map((p) => ({ slug: p.slug }));
   } catch (err) {
     return [];
@@ -27,7 +26,7 @@ export default async function ProjectDetailPage({ params }: { params: { slug: st
     .where(eq(schema.projects.slug, params.slug))
     .limit(1);
 
-  if (!project) {
+  if (!project?.isPublished) {
     notFound();
   }
 
@@ -158,11 +157,7 @@ export default async function ProjectDetailPage({ params }: { params: { slug: st
 
       {/* Markdown Deep Dive Article */}
       <div className="bg-white rounded-3xl border border-border p-8 sm:p-12 shadow-sm">
-        <div className="prose prose-stone max-w-none prose-headings:font-display prose-headings:font-bold prose-headings:text-brand-dark prose-p:text-brand-muted prose-p:leading-relaxed prose-strong:text-brand-dark prose-code:font-mono prose-code:text-warm-orange prose-pre:bg-[#FAF9F6] prose-pre:border prose-pre:border-border">
-          <ReactMarkdown rehypePlugins={[rehypeSanitize]}>
-            {project.deepDiveMarkdown}
-          </ReactMarkdown>
-        </div>
+        <MarkdownContent>{project.deepDiveMarkdown}</MarkdownContent>
       </div>
     </article>
   );

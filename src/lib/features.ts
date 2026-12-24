@@ -38,3 +38,18 @@ export async function getSiteLinks() {
     return { resumeUrl: '', githubUrl: '', linkedinUrl: '' };
   }
 }
+
+export async function getProfileName() {
+  const fallback = { fullName: 'Rasyad Bimasatya', headline: 'Backend & AI Engineer' };
+  try {
+    const [row] = await db
+      .select({ fullName: siteSettings.fullName, headline: siteSettings.headline })
+      .from(siteSettings)
+      .where(eq(siteSettings.id, 'default'))
+      .limit(1);
+    return { fullName: row?.fullName || fallback.fullName, headline: row?.headline || fallback.headline };
+  } catch (err) {
+    console.warn('Could not read the profile name:', err);
+    return fallback;
+  }
+}

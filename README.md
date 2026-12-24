@@ -10,13 +10,14 @@ Website portofolio pribadi Rasyad Bimasatya, lengkap dengan CMS sendiri untuk me
 - Pencarian karya berdasarkan beberapa skill sekaligus
 - Halaman detail tiap proyek dengan studi kasus Markdown
 - Responsif, dengan animasi yang menghormati pengaturan *reduced motion*
-- Data resume terstruktur di `/api/v1/resume.json`
 
 **Panel admin** (`/admin`)
 - Login dengan GitHub, khusus pemilik
-- Tambah, ubah, dan hapus proyek, pengalaman, skill, sertifikasi, dan data lainnya
-- Mengatur foto dan teks hero, kartu statistik, kartu Expertise, tautan CV, GitHub, dan LinkedIn
+- Tambah, ubah, hapus, urutkan, dan simpan sebagai draft: proyek, pengalaman, skill, sertifikasi, dan data lainnya
+- Pratinjau Markdown untuk studi kasus proyek
+- Mengatur foto dan teks hero, kartu statistik, kartu Expertise, tautan CV, GitHub, dan LinkedIn, email, serta judul dan deskripsi untuk Google
 - Upload gambar ke Cloudflare R2, termasuk galeri sertifikat, pengalaman, penghargaan, dan organisasi
+- Dashboard dengan status database, pemakaian R2, jumlah draft, dan pembersihan gambar yang tidak dipakai
 - Saklar untuk AI Job Matcher
 
 > AI Job Matcher saat ini nonaktif secara default. Pencocokannya masih berbasis kata (hashing), belum memakai model embedding.

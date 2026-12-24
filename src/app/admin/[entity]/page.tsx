@@ -17,7 +17,6 @@ export default async function AdminEntityPage({ params }: { params: { entity: st
   const allSkills = await db.select().from(schema.nicheSkills);
 
   let items: any[] = [];
-  let extraData: any = { allSkills };
 
   if (params.entity === 'projects') {
     const rawProjs = await db.select().from(schema.projects);
@@ -54,6 +53,16 @@ export default async function AdminEntityPage({ params }: { params: { entity: st
     items = await db.select().from(schema.organizations);
   }
 
+  // Same order as the public page
+  if (params.entity !== 'certifications') items = [...items].sort((a, b) => a.displayOrder - b.displayOrder);
+
+  const experiences =
+    params.entity === 'projects'
+      ? await db
+          .select({ id: schema.workExperiences.id, role: schema.workExperiences.role, company: schema.workExperiences.company })
+          .from(schema.workExperiences)
+      : [];
+
   return (
     <div className="space-y-6 max-w-5xl">
       <div className="border-b border-border pb-4 flex items-center justify-between">
@@ -68,6 +77,7 @@ export default async function AdminEntityPage({ params }: { params: { entity: st
         entitySlug={params.entity}
         config={config}
         initialItems={items}
+        experiences={experiences}
         allSkills={allSkills.map((s) => ({ id: s.id, label: s.name, sublabel: s.category }))}
       />
     </div>

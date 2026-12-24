@@ -191,7 +191,7 @@ Profil hero dan pengaturan situs. **Hanya satu baris**, `id = 'default'`.
 Link yang dikosongkan di admin disimpan `null` dan tidak ditampilkan.
 
 ### `site_content`
-Teks seksi yang bisa diedit. Satu baris per seksi, yaitu `expertise` dan `stats`.
+Teks seksi yang bisa diedit. Satu baris per seksi, yaitu `expertise`, `stats`, dan `contact`.
 
 | Kolom | Tipe | Aturan | Default | Fungsi |
 |---|---|---|---|---|
@@ -204,6 +204,8 @@ Bentuk `value` untuk `expertise` (diatur di `lib/expertise.ts`):
 { "title": "...", "intro": "...", "cards": [ { "title": "...", "description": "..." } ] }
 ```
 Bentuk `value` untuk `stats` (diatur di `lib/stats.ts`): `{ "cards": [ { "value": "5", "label": "...", "description": "..." } ] }`, maksimal 4 kartu.
+
+Bentuk `value` untuk `contact` (diatur di `lib/contact.ts`): `{ "email": "...", "seoTitle": "...", "seoDescription": "..." }`. Email boleh kosong. Batas `seoTitle` 100 karakter, `seoDescription` 300.
 
 Batas `expertise`: `title` 100 karakter, `intro` 300, maksimal 8 kartu (judul 80, deskripsi 300).
 
@@ -250,19 +252,17 @@ Primary key gabungan (`project_id`, `experience_id`), jadi pasangan yang sama ti
 ## Siapa membaca dan menulis
 | Tabel | Ditulis dari | Dibaca oleh |
 |---|---|---|
-| `projects` | `/admin/projects` | halaman utama, detail proyek, `resume.json` |
-| `work_experiences` | `/admin/experiences` | halaman utama, detail proyek, `resume.json` |
-| `niche_skills` | `/admin/skills` | halaman utama, detail proyek, `resume.json` |
-| `certifications` | `/admin/certifications` | halaman utama, `resume.json` |
-| `education` | `/admin/education` | halaman utama, `resume.json` |
-| `honors_awards`, `languages`, `organizations` | `/admin/awards`, `/admin/languages`, `/admin/organizations` | halaman utama, `resume.json` |
+| `projects` | `/admin/projects` | halaman utama, detail proyek |
+| `work_experiences` | `/admin/experiences` | halaman utama, detail proyek |
+| `niche_skills` | `/admin/skills` | halaman utama, detail proyek |
+| `certifications` | `/admin/certifications` | halaman utama |
+| `education` | `/admin/education` | halaman utama |
+| `honors_awards`, `languages`, `organizations` | `/admin/awards`, `/admin/languages`, `/admin/organizations` | halaman utama |
 | `site_settings` | `/admin/profile`, `/admin/settings` | halaman utama, navbar, footer |
-| `site_content` | `/admin/expertise`, `/admin/statistics` | halaman utama, navbar |
+| `site_content` | `/admin/expertise`, `/admin/statistics`, `/admin/settings` | halaman utama, navbar, footer, metadata |
 | `project_skills` | `/admin/projects` | halaman utama, detail proyek |
 | `experience_skills`, `certification_skills` | `/admin/experiences`, `/admin/certifications` | halaman utama |
 | `project_experiences` | `/admin/projects` | detail proyek |
-
-Data pribadi di `resume.json` (nama, jabatan, email, telepon) ditulis langsung di kodenya, bukan diambil dari `site_settings`.
 
 ## Hal yang perlu diingat
 - Aturan seperti pilihan `category`, format slug, dan panjang minimal dijaga oleh Zod (`lib/validations.ts`), **bukan** oleh database. Data yang dimasukkan langsung lewat SQL tidak ikut diperiksa.
