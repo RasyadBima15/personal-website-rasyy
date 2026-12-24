@@ -188,7 +188,7 @@ Profil hero dan pengaturan situs. **Hanya satu baris**, `id = 'default'`.
 Link yang dikosongkan di admin disimpan `null` dan tidak ditampilkan.
 
 ### `site_content`
-Teks seksi yang bisa diedit. Satu baris per seksi, saat ini hanya `expertise`.
+Teks seksi yang bisa diedit. Satu baris per seksi, yaitu `expertise` dan `stats`.
 
 | Kolom | Tipe | Aturan | Default | Fungsi |
 |---|---|---|---|---|
@@ -200,7 +200,9 @@ Bentuk `value` untuk `expertise` (diatur di `lib/expertise.ts`):
 ```json
 { "title": "...", "intro": "...", "cards": [ { "title": "...", "description": "..." } ] }
 ```
-Batas: `title` 100 karakter, `intro` 300, maksimal 8 kartu (judul 80, deskripsi 300).
+Bentuk `value` untuk `stats` (diatur di `lib/stats.ts`): `{ "cards": [ { "value": "5", "label": "...", "description": "..." } ] }`, maksimal 4 kartu.
+
+Batas `expertise`: `title` 100 karakter, `intro` 300, maksimal 8 kartu (judul 80, deskripsi 300).
 
 ### `project_skills`
 Skill yang dipakai sebuah proyek.
@@ -252,7 +254,7 @@ Primary key gabungan (`project_id`, `experience_id`), jadi pasangan yang sama ti
 | `education` | `/admin/education` | halaman utama, `resume.json` |
 | `honors_awards`, `languages`, `organizations` | `/admin/awards`, `/admin/languages`, `/admin/organizations` | halaman utama, `resume.json` |
 | `site_settings` | `/admin/profile`, `/admin/settings` | halaman utama, navbar, footer |
-| `site_content` | `/admin/expertise` | halaman utama, navbar |
+| `site_content` | `/admin/expertise`, `/admin/statistics` | halaman utama, navbar |
 | `project_skills` | `/admin/projects` | halaman utama, detail proyek |
 | `experience_skills`, `certification_skills` | `/admin/experiences`, `/admin/certifications` | halaman utama |
 | `project_experiences` | `/admin/projects` | detail proyek |

@@ -2,11 +2,19 @@ import { db } from '@/db';
 import * as schema from '@/db/schema';
 import { eq, asc } from 'drizzle-orm';
 import { Hero } from '@/components/public/hero';
-import { getExpertise } from '@/lib/content';
+import { getExpertise, getStats } from '@/lib/content';
 import { RevealOnScroll } from '@/components/public/reveal-on-scroll';
 import { SemanticSearch } from '@/components/public/semantic-search';
 import { SkillFilter } from '@/components/public/skill-filter';
 import { GraduationCap, Trophy, Globe, Users, ArrowUpRight } from 'lucide-react';
+
+// Full class names so Tailwind can find them
+const STAT_COLUMNS: Record<number, string> = {
+  1: 'grid-cols-1',
+  2: 'grid-cols-2',
+  3: 'grid-cols-2 lg:grid-cols-3',
+  4: 'grid-cols-2 lg:grid-cols-4',
+};
 
 export const revalidate = 3600; // 1-hour ISR cache
 
@@ -86,6 +94,7 @@ export default async function HomePage() {
   }));
 
   const expertise = await getExpertise();
+  const stats = await getStats();
 
   return (
     <div className="space-y-12 pb-12">
@@ -102,34 +111,20 @@ export default async function HomePage() {
         linkedinUrl={settings?.linkedinUrl}
       />
 
-      {/* 2. Key Metrics & Impact Banner */}
-      <section className="max-w-6xl mx-auto px-6 sm:px-8">
-        <div data-reveal className="bg-white rounded-3xl border border-border p-5 sm:p-8 shadow-sm grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-6 sm:gap-8">
-          <div>
-            <div className="text-3xl sm:text-5xl font-display font-extrabold text-brand-dark">3.97</div>
-            <p className="text-xs font-mono text-warm-orange uppercase tracking-wider mt-1 font-semibold">Academic GPA</p>
-            <p className="text-xs text-brand-muted mt-0.5">Universitas Hasanuddin</p>
+      {/* 2. Key Metrics & Impact Banner (edited in /admin/statistics) */}
+      {stats.cards.length > 0 && (
+        <section className="max-w-6xl mx-auto px-6 sm:px-8">
+          <div data-reveal className={`bg-white rounded-3xl border border-border p-5 sm:p-8 shadow-sm grid gap-x-4 gap-y-6 sm:gap-8 ${STAT_COLUMNS[stats.cards.length]}`}>
+            {stats.cards.map((stat, index) => (
+              <div key={index} className="min-w-0 break-words">
+                <div className="text-3xl sm:text-5xl font-display font-extrabold text-brand-dark">{stat.value}</div>
+                <p className="text-xs font-mono text-warm-orange uppercase tracking-wider mt-1 font-semibold">{stat.label}</p>
+                {stat.description && <p className="text-xs text-brand-muted mt-0.5">{stat.description}</p>}
+              </div>
+            ))}
           </div>
-
-          <div>
-            <div className="text-3xl sm:text-5xl font-display font-extrabold text-brand-dark">4+</div>
-            <p className="text-xs font-mono text-warm-orange uppercase tracking-wider mt-1 font-semibold">AI Platforms</p>
-            <p className="text-xs text-brand-muted mt-0.5">Govt & enterprise deployments</p>
-          </div>
-
-          <div>
-            <div className="text-3xl sm:text-5xl font-display font-extrabold text-brand-dark">84%</div>
-            <p className="text-xs font-mono text-warm-orange uppercase tracking-wider mt-1 font-semibold">Macro F1 Score</p>
-            <p className="text-xs text-brand-muted mt-0.5">Fine-tuned IndoBERT sentiment</p>
-          </div>
-
-          <div>
-            <div className="text-3xl sm:text-5xl font-display font-extrabold text-brand-dark">1,200+</div>
-            <p className="text-xs font-mono text-warm-orange uppercase tracking-wider mt-1 font-semibold">Medical Annotations</p>
-            <p className="text-xs text-brand-muted mt-0.5">High-precision CV dataset</p>
-          </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* 3. Core Competencies + Featured Projects + Experience + Certifications */}
       <div className="max-w-6xl mx-auto px-6 sm:px-8">

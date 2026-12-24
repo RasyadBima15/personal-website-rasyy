@@ -15,7 +15,7 @@ Website portofolio pribadi Rasyad Bimasatya, lengkap dengan CMS sendiri untuk me
 **Panel admin** (`/admin`)
 - Login dengan GitHub, khusus pemilik
 - Tambah, ubah, dan hapus proyek, pengalaman, skill, sertifikasi, dan data lainnya
-- Mengatur foto dan teks hero, kartu Expertise, tautan CV, GitHub, dan LinkedIn
+- Mengatur foto dan teks hero, kartu statistik, kartu Expertise, tautan CV, GitHub, dan LinkedIn
 - Upload gambar ke Cloudflare R2
 - Saklar untuk AI Job Matcher
 

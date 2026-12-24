@@ -19,5 +19,4 @@ Ditemukan dari membaca kode, belum diuji dengan menjalankan aplikasi. Centang ka
 ## Perbaikan berikutnya
 - [ ] Simpan relasi belum dalam transaksi. Kalau gagal di tengah, relasi bisa hilang. Driver `neon-http` juga terbatas untuk transaksi interaktif.
 - [ ] Gambar lama di R2 dihapus sebelum update database berhasil.
-- [ ] Angka di halaman depan (3.97, 4+, 84%, 1,200+) ditulis di `page.tsx`, tidak bisa diubah dari CMS.
 - [ ] `ADMIN_DEV_BYPASS_SECRET` biarkan kosong kalau tidak dipakai.

@@ -36,13 +36,13 @@ src/
   app/                 halaman dan API (nama folder = URL)
     page.tsx           halaman utama
     projects/[slug]/   detail proyek
-    admin/             dashboard, login, profile, expertise, settings, [entity]
+    admin/             dashboard, login, profile, statistics, expertise, settings, [entity]
     api/               auth, resume.json, sign-upload, media
   actions/             Server Actions (tulis ke database)
   components/public/   hero, navbar, pencarian, skill filter, animasi, AI matcher
   components/admin/    sidebar, uploader, combobox
   db/                  schema.ts, index.ts (koneksi), seed.ts
-  lib/                 auth, r2, media, content, expertise, features, embeddings, validations
+  lib/                 auth, r2, media, content, expertise, stats, features, embeddings, validations
   config/entities.ts   daftar jenis konten di admin
   middleware.ts        penjaga rute /admin
 drizzle/               file migrasi SQL (tidak masuk Git)

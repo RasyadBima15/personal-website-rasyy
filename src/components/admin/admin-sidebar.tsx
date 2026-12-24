@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
-  ArrowLeft, Award, Briefcase, FolderKanban, Globe, GraduationCap, LayoutDashboard,
+  ArrowLeft, Award, BarChart3, Briefcase, FolderKanban, Globe, GraduationCap, LayoutDashboard,
   Menu, Settings, Sparkles, Trophy, User, Users, Wrench, X, type LucideIcon,
 } from 'lucide-react';
 
@@ -12,6 +12,7 @@ const PAGES = [
   { href: '/admin', label: 'Dashboard Overview', icon: LayoutDashboard },
   { href: '/admin/profile', label: 'Hero Profile & Photo', icon: User },
   { href: '/admin/expertise', label: 'Expertise', icon: Sparkles },
+  { href: '/admin/statistics', label: 'Statistics', icon: BarChart3 },
   { href: '/admin/settings', label: 'Settings', icon: Settings },
 ];
 

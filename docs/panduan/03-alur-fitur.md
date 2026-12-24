@@ -18,11 +18,12 @@ Urutan isi: hero, kartu statistik, Expertise, Projects, Experience, Certificatio
 | Halaman | Isi |
 |---|---|
 | `/admin/profile` | foto, nama, headline, subheadline, status ketersediaan |
+| `/admin/statistics` | kartu angka di bawah hero (angka, label, keterangan; maksimal 4) |
 | `/admin/expertise` | judul, pengantar, kartu (tambah, hapus, urutkan, maksimal 8) |
 | `/admin/settings` | saklar AI Matcher, link CV (PDF), GitHub, LinkedIn. Link wajib `https`, kosong berarti disembunyikan |
 | `/admin/[entity]` | proyek, pengalaman, skill, sertifikasi, dan data lain |
 
-Expertise disimpan di tabel `site_content`. Sebelum pernah disimpan, yang tampil teks bawaan di `lib/expertise.ts`.
+Expertise dan Statistics disimpan di tabel `site_content`. Sebelum pernah disimpan, yang tampil isi bawaan di `lib/expertise.ts` dan `lib/stats.ts`.
 
 ## Detail proyek (`/projects/[slug]`)
 `generateStaticParams` membuat daftar halaman saat build. Markdown dibersihkan dengan `rehype-sanitize` sebelum ditampilkan.
