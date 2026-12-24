@@ -12,7 +12,7 @@
 
 ## Latihan bertahap
 1. Ubah teks di `hero.tsx` dan lihat hasilnya langsung.
-2. Ubah angka di `page.tsx`.
+2. Ubah angka di `page.tsx`, lalu kartu Expertise lewat `/admin/expertise`.
 3. Tambah proyek lewat admin, lalu lacak `saveProjectAction`.
 4. Tambah satu kolom (misal `videoUrl` di `projects`): schema, `db:push`, validasi, action, form, tampilan.
 5. Tulis satu unit test di `tests/unit`.

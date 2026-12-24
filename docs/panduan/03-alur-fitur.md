@@ -3,8 +3,26 @@
 ## Halaman utama (`src/app/page.tsx`)
 1. Server mengambil semua tabel sekaligus (`Promise.all`), hanya yang `is_published`.
 2. Relasi skill digabung di JavaScript menjadi `skillIds`.
-3. Data diteruskan ke `Hero`, `SkillFilter`, dan `SemanticSearch`.
+3. Data diteruskan ke `Hero`, `SkillFilter`, dan `SemanticSearch` (kalau AI Matcher aktif).
 4. Kalau database gagal, halaman tetap terbit tetapi kontennya kosong. Cek log kalau halaman tiba-tiba kosong.
+
+Urutan isi: hero, kartu statistik, Expertise, Projects, Experience, Certifications, Education, lalu penghargaan, bahasa, dan organisasi.
+
+### Tampilan
+- **Navbar** (`site-nav.tsx`): tautan ke tiap seksi, menandai seksi yang sedang dibuka. Di bawah lebar `lg` menjadi menu hamburger. Expertise disembunyikan kalau tidak ada kartu.
+- **Hero** (`hero.tsx`): foto di tengah, "Hey, there" di belakang kepala, bagian bawah foto memudar. Pakai foto PNG transparan. Bahu yang terpotong di file akan terlihat lurus. Tanpa foto, areanya kosong.
+- **Footer** (`layout.tsx`): Email, GitHub, LinkedIn, CV. Navbar dan footer disembunyikan di `/admin`.
+- **Animasi**: teks hero pakai CSS (`globals.css`), elemen ber-`data-reveal` muncul saat digulir (`reveal-on-scroll.tsx`). Animasi mati kalau perangkat meminta *reduced motion*.
+
+## Yang bisa diatur dari admin
+| Halaman | Isi |
+|---|---|
+| `/admin/profile` | foto, nama, headline, subheadline, status ketersediaan |
+| `/admin/expertise` | judul, pengantar, kartu (tambah, hapus, urutkan, maksimal 8) |
+| `/admin/settings` | saklar AI Matcher, link CV (PDF), GitHub, LinkedIn. Link wajib `https`, kosong berarti disembunyikan |
+| `/admin/[entity]` | proyek, pengalaman, skill, sertifikasi, dan data lain |
+
+Expertise disimpan di tabel `site_content`. Sebelum pernah disimpan, yang tampil teks bawaan di `lib/expertise.ts`.
 
 ## Detail proyek (`/projects/[slug]`)
 `generateStaticParams` membuat daftar halaman saat build. Markdown dibersihkan dengan `rehype-sanitize` sebelum ditampilkan.
@@ -35,7 +53,7 @@ Setiap jenis konten punya pasangan `save...Action` dan `delete...Action` di `act
 1. `FileUploader` meminta URL ke `/api/admin/assets/sign-upload` (hanya admin).
 2. Server membuat presigned URL (berlaku 5 menit) lewat `lib/r2.ts`.
 3. Browser mengirim file langsung ke R2, tidak lewat server.
-4. URL publik disimpan saat Anda menekan Save.
+4. Alamat `/api/media/...` disimpan saat Anda menekan Save.
 
 Jenis file: WEBP, PNG, JPG, SVG, PDF.
 
@@ -47,8 +65,10 @@ Saat gambar diganti atau datanya dihapus, file lama di R2 ikut dihapus (profil, 
 ## Filter skill
 `skill-filter.tsx` menyaring proyek, pengalaman, dan sertifikasi di browser berdasarkan `skillIds`.
 
+Kotak "Search my work" (`work-search-input.tsx`) menerima beberapa skill sekaligus sebagai tag, ditambah tag cepat (LLM, RAG, FastAPI, PostgreSQL). Cocok dengan **salah satu** tag sudah cukup. Kalau tidak ada yang cocok, muncul keterangan kosong dan tombol "Clear search".
+
 ## AI Job Matcher
-**Saklar:** `/admin/settings` (default nonaktif). Saat nonaktif, seksi, link menu, dan baris "Local AI Engine" di panel telemetri disembunyikan. Disimpan di `site_settings.ai_matcher_enabled`, dibaca lewat `lib/features.ts`, ditulis lewat `actions/features.ts`.
+**Saklar:** `/admin/settings` (default nonaktif). Saat nonaktif, seksi dan link menunya disembunyikan. Disimpan di `site_settings.ai_matcher_enabled`, dibaca lewat `lib/features.ts`, ditulis lewat `actions/features.ts`.
 
 Cara kerja **sekarang** (`lib/embeddings.ts`):
 1. Teks dipecah jadi kata.

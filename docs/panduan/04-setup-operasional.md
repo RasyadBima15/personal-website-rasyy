@@ -10,6 +10,8 @@ npm.cmd run dev
 ```
 Buka `http://localhost:3000` dan `http://localhost:3000/admin`.
 
+Setelah menarik kode baru yang mengubah `schema.ts`, jalankan `npm.cmd run db:push` lagi. Versi 24 Desember menambah tabel `site_content` dan beberapa kolom di `site_settings`.
+
 ## Variabel `.env`
 | Variabel | Dari mana |
 |---|---|

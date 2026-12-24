@@ -21,12 +21,13 @@ Website portofolio dengan CMS sendiri. Pengunjung membaca konten, admin (hanya A
 flowchart LR
   V[Pengunjung] --> P[Halaman publik Next.js]
   P -->|baca, cache 1 jam| DB[(Neon Postgres)]
+  P -->|gambar lewat /api/media| G[Route media]
+  G --> R2
   A[Admin] --> M[Middleware /admin]
   M --> C[Halaman admin]
   C -->|Server Actions| DB
   C -->|minta URL upload| S[API sign-upload]
   A -->|PUT file langsung| R2[(Cloudflare R2)]
-  P -->|gambar| R2
 ```
 
 ## Struktur folder
@@ -35,13 +36,13 @@ src/
   app/                 halaman dan API (nama folder = URL)
     page.tsx           halaman utama
     projects/[slug]/   detail proyek
-    admin/             dashboard, login, profile, [entity]
-    api/               auth, resume.json, sign-upload
+    admin/             dashboard, login, profile, expertise, settings, [entity]
+    api/               auth, resume.json, sign-upload, media
   actions/             Server Actions (tulis ke database)
-  components/public/   hero, skill filter, AI matcher, telemetry
-  components/admin/    uploader, combobox
+  components/public/   hero, navbar, pencarian, skill filter, animasi, AI matcher
+  components/admin/    sidebar, uploader, combobox
   db/                  schema.ts, index.ts (koneksi), seed.ts
-  lib/                 auth, r2, embeddings, validations
+  lib/                 auth, r2, media, content, expertise, features, embeddings, validations
   config/entities.ts   daftar jenis konten di admin
   middleware.ts        penjaga rute /admin
 drizzle/               file migrasi SQL (tidak masuk Git)
