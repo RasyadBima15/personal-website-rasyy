@@ -1,5 +1,6 @@
 import { S3Client, PutObjectCommand, CopyObjectCommand, DeleteObjectCommand } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
+import { MEDIA_PREFIX } from './media';
 
 const R2_ACCOUNT_ID = process.env.R2_ACCOUNT_ID || '';
 const R2_ACCESS_KEY_ID = process.env.R2_ACCESS_KEY_ID || '';
@@ -45,7 +46,7 @@ export async function generatePresignedUploadUrl(filename: string, mimeType: str
   return {
     signedUrl,
     stagingKey,
-    publicUrl: `${process.env.NEXT_PUBLIC_R2_PUBLIC_URL}/${stagingKey}`,
+    publicUrl: `${MEDIA_PREFIX}${stagingKey}`,
   };
 }
 
@@ -78,7 +79,9 @@ export async function deleteR2Asset(fileUrlOrKey?: string | null): Promise<boole
   try {
     let key = fileUrlOrKey;
 
-    if (fileUrlOrKey.startsWith('http://') || fileUrlOrKey.startsWith('https://')) {
+    if (fileUrlOrKey.startsWith(MEDIA_PREFIX)) {
+      key = fileUrlOrKey.slice(MEDIA_PREFIX.length);
+    } else if (fileUrlOrKey.startsWith('http://') || fileUrlOrKey.startsWith('https://')) {
       const publicUrl = process.env.NEXT_PUBLIC_R2_PUBLIC_URL || '';
       const isR2Url =
         (publicUrl && fileUrlOrKey.includes(publicUrl)) ||

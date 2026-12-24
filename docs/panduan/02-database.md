@@ -14,7 +14,8 @@ Sumber kebenaran: `src/db/schema.ts`.
 | `niche_skills` | nama, kategori, level, embedding |
 | `certifications` | penerbit, tanggal, kredensial, gambar |
 | `education`, `honors_awards`, `languages`, `organizations` | data profil lain |
-| `site_settings` | satu baris (`id = 'default'`): foto, nama, headline, status |
+| `site_settings` | satu baris (`id = 'default'`): foto, nama, headline, status, saklar `ai_matcher_enabled`, link CV `resume_url`, `github_url`, `linkedin_url` |
+| `site_content` | teks section yang bisa diedit, satu baris per section (`expertise`) |
 
 Kolom umum: `is_published` (tampil atau tidak), `display_order` (urutan), `created_at`, `updated_at`.
 

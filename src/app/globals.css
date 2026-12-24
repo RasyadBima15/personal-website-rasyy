@@ -38,3 +38,37 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background: #B4B2AA;
 }
+
+/* Hero text entrance: plays once per page load, skipped when the visitor turns motion off */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-in-left,
+  .hero-in-right,
+  .hero-in-up {
+    animation: hero-in 0.6s ease-out both;
+  }
+
+  .hero-in-left { --hero-x: -32px; }
+  .hero-in-right { --hero-x: 32px; }
+  .hero-in-up { --hero-y: 24px; }
+}
+
+@keyframes hero-in {
+  from {
+    opacity: 0;
+    transform: translate(var(--hero-x, 0), var(--hero-y, 0));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Set by RevealOnScroll until the heading is scrolled into view */
+.reveal-hidden {
+  opacity: 0;
+}
+
+/* Keep section titles clear of the sticky header when jumping from the menu */
+section[id] {
+  scroll-margin-top: 6rem;
+}

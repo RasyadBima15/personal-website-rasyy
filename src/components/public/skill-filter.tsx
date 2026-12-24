@@ -1,9 +1,12 @@
 'use client';
 
 import { useState } from 'react';
+import { toMediaUrl } from '@/lib/media';
+import { WorkSearchInput } from '@/components/public/work-search-input';
+import type { Expertise } from '@/lib/expertise';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowUpRight, Github, ExternalLink, Calendar, Building2, Award, X, Sparkles } from 'lucide-react';
+import { ArrowUpRight, Github, ExternalLink, Calendar, Building2, Award, Sparkles } from 'lucide-react';
 
 interface Skill {
   id: string;
@@ -45,141 +48,135 @@ interface CertificationItem {
   skillIds: string[];
 }
 
+const QUICK_SEARCHES = ['LLM', 'RAG', 'FastAPI', 'PostgreSQL'];
+
 export function SkillFilter({
+  expertise,
   skills,
   projects,
   experiences,
   certifications,
 }: {
+  expertise: Expertise;
   skills: Skill[];
   projects: ProjectItem[];
   experiences: ExperienceItem[];
   certifications: CertificationItem[];
 }) {
-  const [selectedSkillId, setSelectedSkillId] = useState<string | null>(null);
+  const [query, setQuery] = useState('');
+  const [selected, setSelected] = useState<string[]>([]);
+  // Picked tags plus whatever is being typed; an item needs to match only one of them
+  const needles = [...selected, query.trim()].filter(Boolean).map((t) => t.toLowerCase());
 
-  const activeSkill = skills.find((s) => s.id === selectedSkillId);
+  // An item matches on its own text or on the name of any skill attached to it
+  const matches = (skillIds: string[], ...texts: string[]) =>
+    !needles.length ||
+    [...texts, ...skills.filter((s) => skillIds.includes(s.id)).map((s) => s.name)].some((text) =>
+      needles.some((needle) => text.toLowerCase().includes(needle))
+    );
 
-  const filteredProjects = selectedSkillId
-    ? projects.filter((p) => p.skillIds.includes(selectedSkillId))
-    : projects;
+  const filteredProjects = projects.filter((p) => matches(p.skillIds, p.title, p.tagline));
+  const filteredExperiences = experiences.filter((e) =>
+    matches(e.skillIds, e.role, e.company, e.description, ...(e.highlights || []))
+  );
+  const filteredCertifications = certifications.filter((c) => matches(c.skillIds, c.name, c.issuer));
 
-  const filteredExperiences = selectedSkillId
-    ? experiences.filter((e) => e.skillIds.includes(selectedSkillId))
-    : experiences;
+  const total = filteredProjects.length + filteredExperiences.length + filteredCertifications.length;
+  // Only when a search emptied the list, not when there is no data yet
+  const noMatch = (items: unknown[], message: string) =>
+    needles.length > 0 &&
+    items.length === 0 && (
+      <div className="rounded-3xl border border-dashed border-border-strong p-8 text-center space-y-3">
+        <p className="text-sm text-brand-muted">{message}</p>
+        <button
+          type="button"
+          onClick={() => {
+            setQuery('');
+            setSelected([]);
+          }}
+          className="px-4 py-2 rounded-full border border-border bg-white text-xs font-semibold text-brand-dark hover:border-brand-dark transition"
+        >
+          Clear search
+        </button>
+      </div>
+    );
 
-  const filteredCertifications = selectedSkillId
-    ? certifications.filter((c) => c.skillIds.includes(selectedSkillId))
-    : certifications;
+  const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
   return (
-    <div className="space-y-24">
+    <div className="space-y-12">
       
-      {/* 1. Core Competencies / Services Section ("I CAN HELP YOU WITH") */}
-      <section id="competencies" className="space-y-8">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-border">
-          <div>
-            <span className="text-xs font-mono font-semibold tracking-widest text-warm-orange uppercase">
-              Areas of Expertise
-            </span>
-            <h2 className="text-3xl sm:text-4xl font-display font-extrabold tracking-tight text-brand-dark mt-1 uppercase">
-              I Can Help You With
-            </h2>
-          </div>
-          <p className="text-sm text-brand-muted max-w-md">
-            Production-grade software engineering blending robust backend infrastructure with specialized AI integrations.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          <div className="bg-white p-7 rounded-3xl border border-border shadow-sm space-y-3 relative group hover:border-brand-dark transition">
-            <span className="text-3xl font-display font-bold text-border-strong group-hover:text-warm-orange transition">
-              / 01
-            </span>
-            <h3 className="text-base font-bold text-brand-dark">LLM & RAG Pipelines</h3>
-            <p className="text-xs text-brand-muted leading-relaxed">
-              Domain-specific knowledge retrieval, custom embeddings, vector stores, and prompt-engineered agentic workflows.
-            </p>
+      {/* 1. Core Competencies / Services Section, edited in Admin > Expertise */}
+      {expertise.cards.length > 0 && (
+        <section id="competencies" className="space-y-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-border">
+            <div data-reveal>
+              <span className="text-xs font-mono font-semibold tracking-widest text-warm-orange uppercase">
+                Areas of Expertise
+              </span>
+              <h2 className="text-3xl sm:text-4xl font-display font-extrabold tracking-tight text-brand-dark mt-1 uppercase">
+                {expertise.title}
+              </h2>
+            </div>
+            <p className="text-sm text-brand-muted max-w-md">{expertise.intro}</p>
           </div>
 
-          <div className="bg-white p-7 rounded-3xl border border-border shadow-sm space-y-3 relative group hover:border-brand-dark transition">
-            <span className="text-3xl font-display font-bold text-border-strong group-hover:text-warm-orange transition">
-              / 02
-            </span>
-            <h3 className="text-base font-bold text-brand-dark">Backend & High-Throughput APIs</h3>
-            <p className="text-xs text-brand-muted leading-relaxed">
-              FastAPI, Node.js, and Python services optimized for sub-50ms latency, secure authentication, and REST standards.
-            </p>
-          </div>
-
-          <div className="bg-white p-7 rounded-3xl border border-border shadow-sm space-y-3 relative group hover:border-brand-dark transition">
-            <span className="text-3xl font-display font-bold text-border-strong group-hover:text-warm-orange transition">
-              / 03
-            </span>
-            <h3 className="text-base font-bold text-brand-dark">Asynchronous Worker Queues</h3>
-            <p className="text-xs text-brand-muted leading-relaxed">
-              Background job processing, web scraping, and scheduled tasks using Celery, Redis, and n8n workflow automation.
-            </p>
-          </div>
-
-          <div className="bg-white p-7 rounded-3xl border border-border shadow-sm space-y-3 relative group hover:border-brand-dark transition">
-            <span className="text-3xl font-display font-bold text-border-strong group-hover:text-warm-orange transition">
-              / 04
-            </span>
-            <h3 className="text-base font-bold text-brand-dark">Relational Architecture</h3>
-            <p className="text-xs text-brand-muted leading-relaxed">
-              PostgreSQL & MySQL schema design, M:N relations, index optimization, and reliable migration strategies.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* 2. Interactive Skills Filter Bar */}
-      <div className="bg-white rounded-3xl border border-border p-6 shadow-sm space-y-4">
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-mono font-semibold uppercase tracking-wider text-brand-muted">
-            Cross-Domain Skill Cross-Filter
-          </span>
-          {selectedSkillId && (
-            <button
-              onClick={() => setSelectedSkillId(null)}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-warm-orange hover:text-amber-700 transition"
-            >
-              <X className="w-3.5 h-3.5" /> Clear Filter
-            </button>
-          )}
-        </div>
-
-        <div className="flex flex-wrap gap-2">
-          {skills.map((skill) => {
-            const isSelected = selectedSkillId === skill.id;
-            return (
-              <button
-                key={skill.id}
-                onClick={() => setSelectedSkillId(isSelected ? null : skill.id)}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition ${
-                  isSelected
-                    ? 'bg-brand-dark text-white font-semibold shadow-sm'
-                    : 'bg-[#FAF9F6] text-brand-dark border border-border hover:border-brand-dark'
-                }`}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {expertise.cards.map((card, index) => (
+              <div
+                key={index}
+                data-reveal
+                className="bg-white p-7 rounded-3xl border border-border shadow-sm space-y-3 relative group hover:border-brand-dark transition"
               >
-                {skill.name}
-              </button>
-            );
-          })}
+                <span className="text-3xl font-display font-bold text-border-strong group-hover:text-warm-orange transition">
+                  / {String(index + 1).padStart(2, '0')}
+                </span>
+                <h3 className="text-base font-bold text-brand-dark">{card.title}</h3>
+                <p className="text-xs text-brand-muted leading-relaxed">{card.description}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* 2. Search across projects, experience and certifications */}
+      <div data-reveal className="relative z-20 bg-white rounded-3xl border border-border p-6 shadow-sm space-y-4">
+        <label htmlFor="work-search" className="block text-xs font-mono font-semibold uppercase tracking-wider text-brand-muted">
+          Search my work
+        </label>
+
+        <WorkSearchInput skills={skills} value={query} onChange={setQuery} selected={selected} onSelectedChange={setSelected} />
+
+        <div className="flex flex-wrap items-center gap-2">
+          {QUICK_SEARCHES.map((term) => (
+            <button
+              key={term}
+              type="button"
+              aria-pressed={selected.includes(term)}
+              onClick={() => setSelected(selected.includes(term) ? selected.filter((t) => t !== term) : [...selected, term])}
+              className={`px-3 py-1.5 rounded-full text-xs font-medium border transition ${
+                selected.includes(term)
+                  ? 'bg-brand-dark text-white border-brand-dark'
+                  : 'bg-[#FAF9F6] text-brand-dark border-border hover:border-brand-dark'
+              }`}
+            >
+              {term}
+            </button>
+          ))}
         </div>
 
-        {activeSkill && (
-          <div className="text-xs font-mono text-brand-dark pt-1">
-            Active Filter: <span className="font-bold underline text-warm-orange">{activeSkill.name}</span> ({activeSkill.category}) — isolated {filteredProjects.length} projects, {filteredExperiences.length} experiences.
-          </div>
-        )}
+        <p role="status" className="text-xs text-brand-muted empty:hidden">
+          {needles.length > 0 &&
+            (total === 0
+              ? 'Nothing found. Try another word.'
+              : `${count(filteredProjects.length, 'project')}, ${count(filteredExperiences.length, 'experience')}, ${count(filteredCertifications.length, 'certification')}`)}
+        </p>
       </div>
 
       {/* 3. Recent Featured Projects */}
       <section id="projects" className="space-y-8">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-border">
-          <div>
+          <div data-reveal>
             <span className="text-xs font-mono font-semibold tracking-widest text-warm-orange uppercase">
               Portfolio
             </span>
@@ -192,17 +189,19 @@ export function SkillFilter({
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+        {noMatch(filteredProjects, 'No projects match the selected skills.')}
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 empty:hidden">
           {filteredProjects.map((project, idx) => (
             <div
               key={project.id}
-              className="bg-white rounded-4xl border border-border overflow-hidden shadow-sm hover:shadow-md hover:border-brand-dark transition duration-300 flex flex-col group"
+              data-reveal className="bg-white rounded-4xl border border-border overflow-hidden shadow-sm hover:shadow-md hover:border-brand-dark transition duration-300 flex flex-col group"
             >
               {/* Project Image */}
               <div className="relative aspect-[16/10] w-full bg-surface-elevated overflow-hidden">
                 {project.architectureImageUrl ? (
                   <Image
-                    src={project.architectureImageUrl}
+                    src={toMediaUrl(project.architectureImageUrl)}
                     alt={project.title}
                     fill
                     className="object-cover group-hover:scale-105 transition duration-500"
@@ -270,7 +269,7 @@ export function SkillFilter({
       {/* 4. Experience & Skills Section (Editorial Table) */}
       <section id="experience" className="space-y-8">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-border">
-          <div>
+          <div data-reveal>
             <span className="text-xs font-mono font-semibold tracking-widest text-warm-orange uppercase">
               Career Timeline
             </span>
@@ -283,11 +282,13 @@ export function SkillFilter({
           </p>
         </div>
 
-        <div className="bg-white rounded-3xl border border-border divide-y divide-border overflow-hidden shadow-sm">
+        {noMatch(filteredExperiences, 'No experience matches the selected skills.')}
+
+        <div className="bg-white rounded-3xl border border-border divide-y divide-border overflow-hidden shadow-sm empty:hidden">
           {filteredExperiences.map((exp) => (
             <div
               key={exp.id}
-              className="p-6 sm:p-8 hover:bg-[#FAF9F6] transition flex flex-col md:flex-row md:items-start justify-between gap-6"
+              data-reveal className="p-6 sm:p-8 hover:bg-[#FAF9F6] transition flex flex-col md:flex-row md:items-start justify-between gap-6"
             >
               {/* Year column */}
               <div className="shrink-0 w-32 font-mono text-xs font-bold text-warm-orange">
@@ -343,7 +344,7 @@ export function SkillFilter({
 
       {/* 5. Licenses & Certifications */}
       <section id="certifications" className="space-y-8">
-        <div className="pb-4 border-b border-border">
+        <div data-reveal className="pb-4 border-b border-border">
           <span className="text-xs font-mono font-semibold tracking-widest text-warm-orange uppercase">
             Credentials
           </span>
@@ -352,11 +353,13 @@ export function SkillFilter({
           </h2>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        {noMatch(filteredCertifications, 'No certifications match the selected skills.')}
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 empty:hidden">
           {filteredCertifications.map((cert) => (
             <div
               key={cert.id}
-              className="bg-white p-6 rounded-3xl border border-border hover:border-brand-dark transition shadow-sm space-y-3"
+              data-reveal className="bg-white p-6 rounded-3xl border border-border hover:border-brand-dark transition shadow-sm space-y-3"
             >
               <div className="flex items-center justify-between text-xs text-brand-muted font-mono">
                 <span>{cert.issueDate}</span>

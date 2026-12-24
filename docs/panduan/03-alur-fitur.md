@@ -39,12 +39,17 @@ Setiap jenis konten punya pasangan `save...Action` dan `delete...Action` di `act
 
 Jenis file: WEBP, PNG, JPG, SVG, PDF.
 
+### Menampilkan gambar
+Gambar disajikan lewat website sendiri di `/api/media/uploads/...`, yang mengambil file dari R2 di sisi server. Alasannya, `r2.dev` tidak bisa dijangkau dari sebagian jaringan. URL lama `r2.dev` di database diubah saat ditampilkan (`lib/media.ts`), jadi tidak perlu upload ulang.
+
 Saat gambar diganti atau datanya dihapus, file lama di R2 ikut dihapus (profil, proyek, sertifikat). URL di luar R2 tidak disentuh.
 
 ## Filter skill
 `skill-filter.tsx` menyaring proyek, pengalaman, dan sertifikasi di browser berdasarkan `skillIds`.
 
 ## AI Job Matcher
+**Saklar:** `/admin/settings` (default nonaktif). Saat nonaktif, seksi, link menu, dan baris "Local AI Engine" di panel telemetri disembunyikan. Disimpan di `site_settings.ai_matcher_enabled`, dibaca lewat `lib/features.ts`, ditulis lewat `actions/features.ts`.
+
 Cara kerja **sekarang** (`lib/embeddings.ts`):
 1. Teks dipecah jadi kata.
 2. Tiap kata di-hash ke salah satu dari 384 posisi vektor.

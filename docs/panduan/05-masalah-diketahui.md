@@ -3,7 +3,7 @@
 Ditemukan dari membaca kode, belum diuji dengan menjalankan aplikasi. Centang kalau sudah beres.
 
 ## Sebaiknya sebelum deploy
-- [ ] **AI Matcher belum memakai model AI.** Masih hash kata, padahal UI dan drawer menyebut "Local AI" / "In-Browser WASM". Pasang `all-MiniLM-L6-v2`, lalu buat ulang semua embedding.
+- [ ] **AI Matcher belum memakai model AI** (saat ini dinonaktifkan lewat Settings). Masih hash kata, padahal UI dan drawer menyebut "Local AI" / "In-Browser WASM". Pasang `all-MiniLM-L6-v2`, lalu buat ulang semua embedding.
 - [ ] **Angka telemetri ditulis tangan.** "14ms HIT", status cache, dan header `X-Edge-Cache: HIT` bukan hasil pengukuran. `curl` juga mengarah ke `rasyad.dev`; pastikan itu domain Anda. Hapus atau ganti dengan data asli.
 - [ ] **Nomor telepon dan email terbuka** di `/api/v1/resume.json`. Pastikan memang mau dipublikasikan.
 - [ ] **Proyek draft tetap bisa dibuka** lewat URL langsung, karena halaman detail tidak memeriksa `is_published`.

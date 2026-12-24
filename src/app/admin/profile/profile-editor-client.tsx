@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { toMediaUrl } from '@/lib/media';
 import { FileUploader } from '@/components/admin/file-uploader';
 import { saveSiteSettingsAction } from '@/actions/settings';
 import { Check, Loader2, User, Sparkles } from 'lucide-react';
@@ -49,7 +50,7 @@ export function ProfileEditorClient({ initialData }: { initialData: ProfileData 
             Hero Portrait Photo
           </h2>
           <p className="text-xs text-brand-muted mt-0.5">
-            Upload your face photo directly to Cloudflare R2. Transparent background PNG or cutout portrait is recommended.
+            A portrait PNG with a transparent background works best. Click Save & Publish to apply changes.
           </p>
         </div>
 
@@ -58,7 +59,7 @@ export function ProfileEditorClient({ initialData }: { initialData: ProfileData 
           <div className="shrink-0 relative w-48 aspect-[4/5] rounded-3xl overflow-hidden border border-border bg-[#FAF9F6] flex items-center justify-center shadow-inner">
             {profile.profileImageUrl ? (
               <Image
-                src={profile.profileImageUrl}
+                src={toMediaUrl(profile.profileImageUrl)}
                 alt="Profile Preview"
                 fill
                 className="object-cover object-top"
@@ -72,7 +73,7 @@ export function ProfileEditorClient({ initialData }: { initialData: ProfileData 
           </div>
 
           {/* Cloudflare R2 Direct Uploader */}
-          <div className="flex-1 w-full space-y-3">
+          <div className="flex-1 w-full min-w-0 space-y-3">
             <FileUploader
               currentUrl={profile.profileImageUrl}
               onUploadSuccess={(url) => setProfile({ ...profile, profileImageUrl: url })}
@@ -83,7 +84,7 @@ export function ProfileEditorClient({ initialData }: { initialData: ProfileData 
                 onClick={() => setProfile({ ...profile, profileImageUrl: null })}
                 className="text-xs font-semibold text-red-600 hover:underline"
               >
-                Remove Custom Photo (Revert to Editorial Placeholder)
+                Remove photo
               </button>
             )}
           </div>

@@ -1,8 +1,11 @@
 import type { Metadata } from 'next';
 import { Inter, Playfair_Display, Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
-import { TelemetryDrawer } from '@/components/public/telemetry-drawer';
 import Link from 'next/link';
+import { SiteNav } from '@/components/public/site-nav';
+import { getExpertise } from '@/lib/content';
+import { HideOnAdmin } from '@/components/hide-on-login';
+import { getSiteLinks, isAiMatcherEnabled } from '@/lib/features';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -53,11 +56,15 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const aiMatcherEnabled = await isAiMatcherEnabled();
+  const expertise = await getExpertise();
+  const { resumeUrl, githubUrl, linkedinUrl } = await getSiteLinks();
+
   return (
     <html
       lang="en"
@@ -69,84 +76,73 @@ export default function RootLayout({
         suppressHydrationWarning
       >
         {/* Navigation Bar */}
-        <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-md border-b border-border/60 transition-all">
-          <div className="max-w-6xl mx-auto px-6 sm:px-8 h-20 flex items-center justify-between">
-            <Link href="/" className="font-serif italic font-bold text-2xl tracking-tight text-brand-dark hover:opacity-80 transition">
-              Rasyad.
-            </Link>
+        <HideOnAdmin>
+          <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-md border-b border-border/60 transition-all">
+            <div className="max-w-6xl mx-auto px-6 sm:px-8 h-20 flex items-center justify-between">
+              <Link href="/" className="font-serif italic font-bold text-2xl tracking-tight text-brand-dark hover:opacity-80 transition">
+                <span className="sm:hidden">Rasyad</span>
+                <span className="hidden sm:inline">Rasyad Bimasatya</span>
+                <span className="text-warm-orange">.</span>
+              </Link>
 
-            <nav className="hidden md:flex items-center gap-8 text-sm font-medium text-brand-muted">
-              <Link href="/#hero" className="hover:text-brand-dark transition">
-                Home
-              </Link>
-              <Link href="/#competencies" className="hover:text-brand-dark transition">
-                Services
-              </Link>
-              <Link href="/#projects" className="hover:text-brand-dark transition">
-                Works
-              </Link>
-              <Link href="/#experience" className="hover:text-brand-dark transition">
-                Experience
-              </Link>
-              <Link href="/#ai-matcher" className="hover:text-brand-dark transition">
-                AI Matcher
-              </Link>
-              <Link href="/admin" className="hover:text-brand-dark transition">
-                CMS
-              </Link>
-            </nav>
+              <SiteNav showExpertise={expertise.cards.length > 0} aiMatcherEnabled={aiMatcherEnabled} />
 
-            <div className="flex items-center gap-3">
-              <a
-                href="mailto:rasyadbimasatya04@gmail.com"
-                className="px-6 py-2.5 rounded-full bg-brand-dark text-white text-xs font-semibold hover:bg-neutral-800 transition shadow-sm"
-              >
-                Contact
-              </a>
+              <div className="flex items-center gap-3 ml-auto lg:ml-0">
+                <a
+                  href="mailto:rasyadbimasatya04@gmail.com"
+                  className="px-6 py-2.5 rounded-full bg-brand-dark text-white text-xs font-semibold hover:bg-neutral-800 transition shadow-sm"
+                >
+                  Contact
+                </a>
+              </div>
             </div>
-          </div>
-        </header>
+          </header>
+        </HideOnAdmin>
 
         {/* Main Body */}
         <main>{children}</main>
 
         {/* Footer */}
-        <footer className="border-t border-border mt-20 py-12 bg-surface">
-          <div className="max-w-6xl mx-auto px-6 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-6 text-xs text-brand-muted">
-            <div className="flex items-center gap-2">
-              <span className="font-serif italic font-bold text-base text-brand-dark">Rasyad.</span>
-              <span>— Crafted with Next.js 14, Neon Postgres & Cloudflare R2</span>
-            </div>
+        <HideOnAdmin>
+          <footer className="border-t border-border mt-8 py-12 bg-surface">
+            <div className="max-w-6xl mx-auto px-6 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-6 text-xs text-brand-muted">
+              <div className="flex items-center gap-2">
+                <span>© {new Date().getFullYear()} Rasyad Bimasatya · Makassar, Indonesia</span>
+              </div>
 
-            <div className="flex items-center gap-6">
-              <a
-                href="https://github.com/rasyad"
-                target="_blank"
-                rel="noreferrer"
-                className="hover:text-brand-dark transition"
-              >
-                GitHub
-              </a>
-              <a
-                href="https://linkedin.com/in/rasyad"
-                target="_blank"
-                rel="noreferrer"
-                className="hover:text-brand-dark transition"
-              >
-                LinkedIn
-              </a>
-              <Link href="/api/v1/resume.json" className="hover:text-brand-dark transition">
-                JSON-LD Resume
-              </Link>
-              <Link href="/admin" className="hover:text-brand-dark transition">
-                Admin Panel
-              </Link>
+              <div className="flex items-center gap-6">
+                <a href="mailto:rasyadbimasatya04@gmail.com" className="hover:text-brand-dark transition">
+                  Email
+                </a>
+                {githubUrl && (
+                  <a
+                    href={githubUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="hover:text-brand-dark transition"
+                  >
+                    GitHub
+                  </a>
+                )}
+                {linkedinUrl && (
+                  <a
+                    href={linkedinUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="hover:text-brand-dark transition"
+                  >
+                    LinkedIn
+                  </a>
+                )}
+                {resumeUrl && (
+                  <a href={resumeUrl} target="_blank" rel="noreferrer" className="hover:text-brand-dark transition">
+                    CV (PDF)
+                  </a>
+                )}
+              </div>
             </div>
-          </div>
-        </footer>
-
-        {/* Diagnostic Telemetry Drawer */}
-        <TelemetryDrawer />
+          </footer>
+        </HideOnAdmin>
       </body>
     </html>
   );

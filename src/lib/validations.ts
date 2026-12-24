@@ -1,5 +1,8 @@
 import { z } from 'zod';
 
+// Uploaded images are stored as site-relative /api/media/ paths
+const imageUrlSchema = z.union([z.string().url(), z.string().startsWith('/api/media/')]);
+
 export const nicheSkillSchema = z.object({
   id: z.string().uuid().optional(),
   name: z.string().min(2, 'Name must be at least 2 characters').max(100),
@@ -32,7 +35,7 @@ export const projectSchema = z.object({
   slug: z.string().min(2).max(200).regex(/^[a-z0-9-]+$/, 'Slug must be lowercase alphanumeric with hyphens'),
   tagline: z.string().min(10).max(300),
   deepDiveMarkdown: z.string().min(20),
-  architectureImageUrl: z.string().url().nullable().optional(),
+  architectureImageUrl: imageUrlSchema.nullable().optional(),
   repoUrl: z.string().url().nullable().optional(),
   demoUrl: z.string().url().nullable().optional(),
   isFeatured: z.boolean().default(false),
@@ -64,7 +67,7 @@ export const certificationSchema = z.object({
   expiryDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
   credentialId: z.string().max(150).nullable().optional(),
   credentialUrl: z.string().url().nullable().optional(),
-  certificateImageUrl: z.string().url().nullable().optional(),
+  certificateImageUrl: imageUrlSchema.nullable().optional(),
   skillIds: z.array(z.string().uuid()).default([]),
   displayOrder: z.number().int().default(0),
   isPublished: z.boolean().default(true),

@@ -4,6 +4,7 @@ import { eq } from 'drizzle-orm';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
+import { toMediaUrl } from '@/lib/media';
 import ReactMarkdown from 'react-markdown';
 import rehypeSanitize from 'rehype-sanitize';
 import { ArrowLeft, ArrowUpRight, Github, ExternalLink, Calendar, Layers } from 'lucide-react';
@@ -146,7 +147,7 @@ export default async function ProjectDetailPage({ params }: { params: { slug: st
           </h3>
           <div className="relative aspect-[16/9] w-full rounded-3xl overflow-hidden border border-border shadow-sm bg-white">
             <Image
-              src={project.architectureImageUrl}
+              src={toMediaUrl(project.architectureImageUrl)}
               alt={`${project.title} Architectural Blueprint`}
               fill
               className="object-cover"

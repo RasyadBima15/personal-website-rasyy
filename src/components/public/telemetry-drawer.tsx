@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Activity, X, Copy, Check, Server, Database, ShieldCheck, Zap } from 'lucide-react';
 
-export function TelemetryDrawer() {
+export function TelemetryDrawer({ aiMatcherEnabled }: { aiMatcherEnabled: boolean }) {
   const [isOpen, setIsOpen] = useState(false);
   const [copied, setCopied] = useState(false);
 
@@ -57,12 +57,14 @@ export function TelemetryDrawer() {
                 <span className="text-brand-dark font-semibold">Neon Postgres Cloud</span>
               </div>
 
-              <div className="flex items-center justify-between p-3 rounded-2xl bg-[#FAF9F6] border border-border">
-                <span className="flex items-center gap-2 text-brand-dark">
-                  <ShieldCheck className="w-3.5 h-3.5 text-warm-orange" /> Local AI Engine:
-                </span>
-                <span className="text-brand-dark font-semibold">In-Browser WASM</span>
-              </div>
+              {aiMatcherEnabled && (
+                <div className="flex items-center justify-between p-3 rounded-2xl bg-[#FAF9F6] border border-border">
+                  <span className="flex items-center gap-2 text-brand-dark">
+                    <ShieldCheck className="w-3.5 h-3.5 text-warm-orange" /> Local AI Engine:
+                  </span>
+                  <span className="text-brand-dark font-semibold">In-Browser WASM</span>
+                </div>
+              )}
 
               <div className="flex items-center justify-between p-3 rounded-2xl bg-[#FAF9F6] border border-border">
                 <span className="flex items-center gap-2 text-brand-dark">

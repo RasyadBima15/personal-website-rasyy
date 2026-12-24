@@ -189,5 +189,16 @@ export const siteSettings = pgTable('site_settings', {
   headline: varchar('headline', { length: 200 }).default('Backend & AI Engineer'),
   subheadline: text('subheadline'),
   availabilityStatus: varchar('availability_status', { length: 100 }).default('Available for new opportunities'),
+  aiMatcherEnabled: boolean('ai_matcher_enabled').default(false).notNull(),
+  resumeUrl: varchar('resume_url', { length: 500 }).default('https://drive.google.com/file/d/1YtSrYW3zJJ58aa9rd55gXL24bRqWEMdM/view?usp=sharing'),
+  githubUrl: varchar('github_url', { length: 500 }).default('https://github.com/RasyadBima15'),
+  linkedinUrl: varchar('linkedin_url', { length: 500 }).default('https://www.linkedin.com/in/rasyad-bimasatya/'),
+  updatedAt: timestamp('updated_at').defaultNow().notNull(),
+});
+
+// Editable text blocks of the public site, one row per section
+export const siteContent = pgTable('site_content', {
+  key: varchar('key', { length: 50 }).primaryKey(),
+  value: jsonb('value').notNull(),
   updatedAt: timestamp('updated_at').defaultNow().notNull(),
 });

@@ -2,6 +2,8 @@ import { db } from '@/db';
 import * as schema from '@/db/schema';
 import { eq, asc } from 'drizzle-orm';
 import { Hero } from '@/components/public/hero';
+import { getExpertise } from '@/lib/content';
+import { RevealOnScroll } from '@/components/public/reveal-on-scroll';
 import { SemanticSearch } from '@/components/public/semantic-search';
 import { SkillFilter } from '@/components/public/skill-filter';
 import { GraduationCap, Trophy, Globe, Users, ArrowUpRight } from 'lucide-react';
@@ -83,8 +85,11 @@ export default async function HomePage() {
     skillIds: certSkillsJunction.filter((j) => j.certificationId === c.id).map((j) => j.skillId),
   }));
 
+  const expertise = await getExpertise();
+
   return (
-    <div className="space-y-20 pb-24">
+    <div className="space-y-12 pb-12">
+      <RevealOnScroll />
       {/* 1. Hero Section (Warm Editorial Layout) */}
       <Hero
         profileImageUrl={settings?.profileImageUrl}
@@ -92,31 +97,34 @@ export default async function HomePage() {
         headline={settings?.headline || 'Backend & AI Engineer'}
         subheadline={settings?.subheadline}
         availabilityStatus={settings?.availabilityStatus}
+        resumeUrl={settings?.resumeUrl}
+        githubUrl={settings?.githubUrl}
+        linkedinUrl={settings?.linkedinUrl}
       />
 
       {/* 2. Key Metrics & Impact Banner */}
       <section className="max-w-6xl mx-auto px-6 sm:px-8">
-        <div className="bg-white rounded-3xl border border-border p-8 shadow-sm grid grid-cols-2 lg:grid-cols-4 gap-8">
+        <div data-reveal className="bg-white rounded-3xl border border-border p-5 sm:p-8 shadow-sm grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-6 sm:gap-8">
           <div>
-            <div className="text-4xl sm:text-5xl font-display font-extrabold text-brand-dark">3.97</div>
+            <div className="text-3xl sm:text-5xl font-display font-extrabold text-brand-dark">3.97</div>
             <p className="text-xs font-mono text-warm-orange uppercase tracking-wider mt-1 font-semibold">Academic GPA</p>
             <p className="text-xs text-brand-muted mt-0.5">Universitas Hasanuddin</p>
           </div>
 
           <div>
-            <div className="text-4xl sm:text-5xl font-display font-extrabold text-brand-dark">4+</div>
+            <div className="text-3xl sm:text-5xl font-display font-extrabold text-brand-dark">4+</div>
             <p className="text-xs font-mono text-warm-orange uppercase tracking-wider mt-1 font-semibold">AI Platforms</p>
             <p className="text-xs text-brand-muted mt-0.5">Govt & enterprise deployments</p>
           </div>
 
           <div>
-            <div className="text-4xl sm:text-5xl font-display font-extrabold text-brand-dark">84%</div>
+            <div className="text-3xl sm:text-5xl font-display font-extrabold text-brand-dark">84%</div>
             <p className="text-xs font-mono text-warm-orange uppercase tracking-wider mt-1 font-semibold">Macro F1 Score</p>
             <p className="text-xs text-brand-muted mt-0.5">Fine-tuned IndoBERT sentiment</p>
           </div>
 
           <div>
-            <div className="text-4xl sm:text-5xl font-display font-extrabold text-brand-dark">1,200+</div>
+            <div className="text-3xl sm:text-5xl font-display font-extrabold text-brand-dark">1,200+</div>
             <p className="text-xs font-mono text-warm-orange uppercase tracking-wider mt-1 font-semibold">Medical Annotations</p>
             <p className="text-xs text-brand-muted mt-0.5">High-precision CV dataset</p>
           </div>
@@ -126,6 +134,7 @@ export default async function HomePage() {
       {/* 3. Core Competencies + Featured Projects + Experience + Certifications */}
       <div className="max-w-6xl mx-auto px-6 sm:px-8">
         <SkillFilter
+          expertise={expertise}
           skills={skills}
           projects={projects}
           experiences={experiences}
@@ -134,12 +143,12 @@ export default async function HomePage() {
       </div>
 
       {/* 4. Education & Honors */}
-      <section className="max-w-6xl mx-auto px-6 sm:px-8">
+      <section id="education" className="max-w-6xl mx-auto px-6 sm:px-8">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           {/* Education */}
           <div className="space-y-6">
             <div className="pb-3 border-b border-border flex items-center justify-between">
-              <div>
+              <div data-reveal>
                 <span className="text-xs font-mono font-semibold tracking-widest text-warm-orange uppercase">Background</span>
                 <h3 className="text-2xl font-display font-bold text-brand-dark uppercase">Education</h3>
               </div>
@@ -148,7 +157,7 @@ export default async function HomePage() {
 
             <div className="space-y-4">
               {educationList.map((edu) => (
-                <div key={edu.id} className="bg-white rounded-3xl border border-border p-6 shadow-sm space-y-2">
+                <div key={edu.id} data-reveal className="bg-white rounded-3xl border border-border p-6 shadow-sm space-y-2">
                   <div className="flex items-start justify-between gap-3">
                     <h4 className="text-base font-bold text-brand-dark">{edu.institution}</h4>
                     {edu.gpa && (
@@ -170,7 +179,7 @@ export default async function HomePage() {
           {/* Honors & Awards */}
           <div className="space-y-6">
             <div className="pb-3 border-b border-border flex items-center justify-between">
-              <div>
+              <div data-reveal>
                 <span className="text-xs font-mono font-semibold tracking-widest text-warm-orange uppercase">Recognition</span>
                 <h3 className="text-2xl font-display font-bold text-brand-dark uppercase">Honors & Awards</h3>
               </div>
@@ -179,7 +188,7 @@ export default async function HomePage() {
 
             <div className="space-y-4">
               {awardsList.map((award) => (
-                <div key={award.id} className="bg-white rounded-3xl border border-border p-6 shadow-sm space-y-2">
+                <div key={award.id} data-reveal className="bg-white rounded-3xl border border-border p-6 shadow-sm space-y-2">
                   <h4 className="text-base font-bold text-brand-dark">{award.title}</h4>
                   <p className="text-xs font-mono text-warm-orange font-semibold">{award.issuer} • {award.dateAwarded}</p>
                   {award.description && (
@@ -198,7 +207,7 @@ export default async function HomePage() {
           {/* Languages */}
           <div className="space-y-6">
             <div className="pb-3 border-b border-border flex items-center justify-between">
-              <div>
+              <div data-reveal>
                 <span className="text-xs font-mono font-semibold tracking-widest text-warm-orange uppercase">Communication</span>
                 <h3 className="text-2xl font-display font-bold text-brand-dark uppercase">Languages</h3>
               </div>
@@ -207,7 +216,7 @@ export default async function HomePage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               {languagesList.map((lang) => (
-                <div key={lang.id} className="bg-white rounded-2xl border border-border p-5 text-center shadow-sm">
+                <div key={lang.id} data-reveal className="bg-white rounded-2xl border border-border p-5 text-center shadow-sm">
                   <p className="text-sm font-bold text-brand-dark">{lang.language}</p>
                   <p className="text-xs text-brand-muted mt-1">{lang.proficiency}</p>
                 </div>
@@ -218,7 +227,7 @@ export default async function HomePage() {
           {/* Organizations */}
           <div className="space-y-6">
             <div className="pb-3 border-b border-border flex items-center justify-between">
-              <div>
+              <div data-reveal>
                 <span className="text-xs font-mono font-semibold tracking-widest text-warm-orange uppercase">Community</span>
                 <h3 className="text-2xl font-display font-bold text-brand-dark uppercase">Organizations</h3>
               </div>
@@ -227,7 +236,7 @@ export default async function HomePage() {
 
             <div className="space-y-4">
               {organizationsList.map((org) => (
-                <div key={org.id} className="bg-white rounded-2xl border border-border p-5 shadow-sm space-y-1">
+                <div key={org.id} data-reveal className="bg-white rounded-2xl border border-border p-5 shadow-sm space-y-1">
                   <h4 className="text-sm font-bold text-brand-dark">{org.role}</h4>
                   <p className="text-xs font-mono text-warm-orange">{org.organization} ({org.startDate} — {org.endDate || 'Present'})</p>
                   {org.description && (
@@ -241,17 +250,19 @@ export default async function HomePage() {
       </section>
 
       {/* 6. AI Matcher (Command Bar / Search Section) */}
-      <div className="max-w-6xl mx-auto px-6 sm:px-8">
-        <SemanticSearch
-          projects={projects.map((p) => ({
-            id: p.id,
-            title: p.title,
-            slug: p.slug,
-            tagline: p.tagline,
-            embedding: p.embedding,
-          }))}
-        />
-      </div>
+      {settings?.aiMatcherEnabled && (
+        <div className="max-w-6xl mx-auto px-6 sm:px-8">
+          <SemanticSearch
+            projects={projects.map((p) => ({
+              id: p.id,
+              title: p.title,
+              slug: p.slug,
+              tagline: p.tagline,
+              embedding: p.embedding,
+            }))}
+          />
+        </div>
+      )}
 
     </div>
   );
