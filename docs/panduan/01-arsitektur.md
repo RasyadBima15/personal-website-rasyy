@@ -1,0 +1,55 @@
+# 1. Arsitektur
+
+## Apa ini
+Website portofolio dengan CMS sendiri. Pengunjung membaca konten, admin (hanya Anda) mengubahnya lewat `/admin`.
+
+## Teknologi
+| Bagian | Pilihan | Peran |
+|---|---|---|
+| Framework | Next.js 14 (App Router), React 18 | halaman dan server dalam satu aplikasi |
+| Bahasa | TypeScript | tipe data aman |
+| Styling | Tailwind CSS | gaya warm editorial |
+| Database | PostgreSQL (Neon) | semua konten |
+| ORM | Drizzle | query dan skema dalam TypeScript |
+| Login | Auth.js v5 + GitHub OAuth | khusus admin |
+| File | Cloudflare R2 (API kompatibel S3) | foto dan gambar |
+| Validasi | Zod | cek input admin |
+| Tes | Vitest | unit test di `tests/unit` |
+
+## Gambaran besar
+```mermaid
+flowchart LR
+  V[Pengunjung] --> P[Halaman publik Next.js]
+  P -->|baca, cache 1 jam| DB[(Neon Postgres)]
+  A[Admin] --> M[Middleware /admin]
+  M --> C[Halaman admin]
+  C -->|Server Actions| DB
+  C -->|minta URL upload| S[API sign-upload]
+  A -->|PUT file langsung| R2[(Cloudflare R2)]
+  P -->|gambar| R2
+```
+
+## Struktur folder
+```
+src/
+  app/                 halaman dan API (nama folder = URL)
+    page.tsx           halaman utama
+    projects/[slug]/   detail proyek
+    admin/             dashboard, login, profile, [entity]
+    api/               auth, resume.json, sign-upload
+  actions/             Server Actions (tulis ke database)
+  components/public/   hero, skill filter, AI matcher, telemetry
+  components/admin/    uploader, combobox
+  db/                  schema.ts, index.ts (koneksi), seed.ts
+  lib/                 auth, r2, embeddings, validations
+  config/entities.ts   daftar jenis konten di admin
+  middleware.ts        penjaga rute /admin
+drizzle/               file migrasi SQL (tidak masuk Git)
+tests/unit/            tes auth, embeddings, validasi
+```
+
+## Konsep Next.js yang dipakai
+- **Server Component** (default): berjalan di server, boleh query database langsung.
+- **Client Component** (`'use client'`): berjalan di browser, untuk interaksi.
+- **Server Action** (`'use server'`): fungsi server yang dipanggil dari komponen browser, tanpa membuat endpoint sendiri.
+- **ISR** (`revalidate = 3600`): halaman disimpan sebagai cache dan diperbarui tiap 1 jam, atau langsung saat admin menyimpan (`revalidatePath`).

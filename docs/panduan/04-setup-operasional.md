@@ -1,0 +1,54 @@
+# 4. Setup dan Operasional
+
+## Menjalankan di lokal (PowerShell)
+```powershell
+npm.cmd install
+Copy-Item .env.example .env   # hanya kalau .env belum ada
+npm.cmd run db:push
+npm.cmd run db:seed           # hanya untuk database kosong
+npm.cmd run dev
+```
+Buka `http://localhost:3000` dan `http://localhost:3000/admin`.
+
+## Variabel `.env`
+| Variabel | Dari mana |
+|---|---|
+| `DATABASE_URL` | dashboard Neon |
+| `AUTH_SECRET` | `npx.cmd auth secret` |
+| `AUTH_GITHUB_ID`, `AUTH_GITHUB_SECRET` | GitHub, Developer Settings, OAuth Apps |
+| `ADMIN_GITHUB_ID`, `ADMIN_EMAIL` | akun GitHub Anda |
+| `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME` | Cloudflare R2 |
+| `NEXT_PUBLIC_R2_PUBLIC_URL` | URL publik bucket |
+
+Callback OAuth lokal: `http://localhost:3000/api/auth/callback/github`
+
+`.env` sudah diabaikan Git. Jangan dibagikan. Setelah mengubahnya, restart `dev`.
+
+## Perintah
+| Perintah | Fungsi |
+|---|---|
+| `npm.cmd run dev` | mode pengembangan |
+| `npm.cmd run build` lalu `npm.cmd start` | uji mode produksi |
+| `npm.cmd test` | unit test |
+| `npm.cmd run lint` | cek kode |
+
+Jangan menjalankan `build` saat `dev` masih aktif. Pernah membuat tombol tidak bisa diklik karena folder `.next` tertimpa. Solusinya: hentikan server, hapus `.next`, jalankan lagi.
+
+## Deploy ke Vercel (disarankan)
+1. Import repo `RasyadBima15/personal-website-rasyy`.
+2. Isi semua environment variable.
+3. Tambahkan callback `https://DOMAIN-ANDA/api/auth/callback/github` di GitHub OAuth App.
+4. Atur CORS bucket R2: izinkan method `PUT` dari domain Anda (dan `http://localhost:3000`).
+
+## Docker (opsional)
+`docker-compose.yml` punya service `db` (Postgres 16) dan `app`.
+- Database saja: `docker compose up -d db`
+- Image `app` belum siap dipakai, lihat [masalah yang diketahui](05-masalah-diketahui.md).
+
+## Git dan rollback
+Rollback fitur memakai Git atau tombol rollback di hosting.
+```powershell
+git tag v1.0.0
+git push origin v1.0.0
+```
+Rollback kode tidak mengembalikan isi database.
