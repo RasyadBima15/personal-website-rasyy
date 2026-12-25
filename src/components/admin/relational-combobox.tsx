@@ -23,7 +23,7 @@ export function RelationalCombobox({
   const [search, setSearch] = useState('');
 
   const filtered = options.filter((o) =>
-    o.label.toLowerCase().includes(search.toLowerCase())
+    `${o.label} ${o.sublabel ?? ''}`.toLowerCase().includes(search.trim().toLowerCase())
   );
 
   const toggleOption = (id: string) => {
@@ -70,7 +70,7 @@ export function RelationalCombobox({
         type="text"
         value={search}
         onChange={(e) => setSearch(e.target.value)}
-        placeholder={`Search ${title.toLowerCase()}...`}
+        placeholder="Search by name or category..."
         className="w-full px-3 py-2 bg-[#FAF9F6] border border-border rounded-xl text-xs text-brand-dark placeholder-brand-muted focus:outline-none focus:border-brand-dark transition"
       />
 

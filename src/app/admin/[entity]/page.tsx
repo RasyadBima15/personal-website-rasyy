@@ -2,7 +2,7 @@ import { db } from '@/db';
 import * as schema from '@/db/schema';
 import { notFound } from 'next/navigation';
 import { ENTITY_CONFIGS } from '@/config/entities';
-import { sortCertifications } from '@/lib/certifications';
+import { DATE_SORTED_ENTITIES, sortNewestFirst } from '@/lib/newest-first';
 import { readStory } from '@/lib/project-story';
 import { selectProjects } from '@/lib/projects';
 import { EntityTableClient } from './entity-table-client';
@@ -43,7 +43,7 @@ export default async function AdminEntityPage(props: { params: Promise<{ entity:
   } else if (params.entity === 'certifications') {
     const rawCerts = await db.select().from(schema.certifications);
     const junctions = await db.select().from(schema.certificationSkills);
-    items = sortCertifications(rawCerts).map((c) => ({
+    items = rawCerts.map((c) => ({
       ...c,
       skillIds: junctions.filter((j) => j.certificationId === c.id).map((j) => j.skillId),
     }));
@@ -58,7 +58,8 @@ export default async function AdminEntityPage(props: { params: Promise<{ entity:
   }
 
   // Same order as the public page
-  if (params.entity !== 'certifications') items = [...items].sort((a, b) => a.displayOrder - b.displayOrder);
+  const isDateSorted = DATE_SORTED_ENTITIES.includes(params.entity);
+  items = isDateSorted ? sortNewestFirst(items) : [...items].sort((a, b) => a.displayOrder - b.displayOrder);
 
   const experiences =
     params.entity === 'projects'
@@ -73,7 +74,10 @@ export default async function AdminEntityPage(props: { params: Promise<{ entity:
         <div>
           <span className="text-xs font-mono font-semibold tracking-widest text-warm-orange uppercase">Entity View</span>
           <h1 className="text-3xl font-display font-extrabold text-brand-dark uppercase">{config.plural}</h1>
-          <p className="text-xs text-brand-muted mt-1">{config.description}</p>
+          <p className="text-xs text-brand-muted mt-1">
+            {config.description}
+            {isDateSorted && ' Sorted by date, newest first.'}
+          </p>
         </div>
       </div>
 
@@ -81,6 +85,7 @@ export default async function AdminEntityPage(props: { params: Promise<{ entity:
         entitySlug={params.entity}
         config={config}
         initialItems={items}
+        isDateSorted={isDateSorted}
         experiences={experiences}
         allSkills={allSkills.map((s) => ({ id: s.id, label: s.name, sublabel: s.category }))}
       />

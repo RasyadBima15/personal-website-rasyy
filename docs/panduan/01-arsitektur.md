@@ -43,13 +43,13 @@ src/
   components/admin/    sidebar, uploader, kolom gambar, kolom Markdown, kolom cerita proyek, pengatur fokus gambar, combobox, dialog konfirmasi, pesan status
   components/          markdown-content.tsx (dipakai halaman proyek dan pratinjau admin)
   db/                  schema.ts, index.ts (koneksi), seed.ts
-  lib/                 auth, r2, media, content, expertise, stats, features, embeddings, validations, certifications,
-                       contact, entity-form, system-status, unused-files, project-story, projects, entity-store dan site-store (baca tulis data, dipakai admin dan MCP)
+  lib/                 auth, r2, media, content, expertise, stats, features, embeddings, validations,
+                       contact, entity-form, system-status, unused-files, project-story, projects, newest-first (urutan tanggal), entity-store dan site-store (baca tulis data, dipakai admin dan MCP)
   config/entities.ts   daftar jenis konten di admin
   proxy.ts             penjaga rute /admin (nama lama di Next.js: middleware)
 drizzle/               file migrasi SQL (tidak masuk Git)
-mcp/                   server MCP: server.ts (alat), changes.ts (perubahan sebagian), connect.mjs (pasang ke Claude Desktop)
-tests/unit/            tes auth, perubahan MCP, embeddings, validasi, form admin, cerita proyek, gambar tidak terpakai
+mcp/                   server MCP: server.ts (alat), changes.ts (perubahan sebagian), images.ts (unggah gambar), connect.mjs (pasang ke Claude Desktop)
+tests/unit/            tes auth, perubahan dan gambar MCP, urutan tanggal, embeddings, validasi, form admin, cerita proyek, gambar tidak terpakai
 ```
 
 ## Konsep Next.js yang dipakai

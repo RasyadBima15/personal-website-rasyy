@@ -2,7 +2,7 @@ import { ENTITY_SCHEMAS, slugify } from '../src/lib/entity-form';
 import type { EntityType } from '../src/lib/entity-store';
 import { readStory } from '../src/lib/project-story';
 
-// Images are uploaded and framed in the admin panel, where they can be seen. Only captions change here.
+// Images are placed with add_image. Only their captions change here.
 const STORY_IMAGES = ['mainScreen', 'features', 'result', 'architecture'] as const;
 const IMAGE_FIELDS = ['architectureImageUrl', 'certificateImageUrl', 'imageUrls', ...STORY_IMAGES];
 

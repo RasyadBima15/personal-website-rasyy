@@ -35,3 +35,6 @@ yarn-error.log*
 next-env.d.ts
 
 /drizzle
+
+# images waiting to be uploaded through the MCP server
+/images-to-upload/

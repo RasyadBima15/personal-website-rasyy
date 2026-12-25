@@ -19,7 +19,7 @@ Website portofolio pribadi Rasyad Bimasatya, lengkap dengan CMS sendiri untuk me
 - Mengatur foto dan teks hero, kartu statistik, kartu Expertise, tautan CV, GitHub, dan LinkedIn, email, serta judul dan deskripsi untuk Google
 - Upload gambar ke Cloudflare R2, termasuk galeri sertifikat, pengalaman, penghargaan, dan organisasi
 - Dashboard dengan status database, pemakaian R2, jumlah draft, dan pembersihan gambar yang tidak dipakai
-- Server MCP lokal untuk membaca dan mengubah isi website lewat Claude Desktop
+- Server MCP lokal untuk membaca dan mengubah isi website, termasuk mengunggah gambar, lewat Claude Desktop
 - Saklar untuk AI Job Matcher
 
 > AI Job Matcher saat ini nonaktif secara default. Pencocokannya masih berbasis kata (hashing), belum memakai model embedding.

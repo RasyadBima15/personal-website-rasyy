@@ -16,7 +16,11 @@ async function main() {
   const store = await import('../src/lib/entity-store');
   const site = await import('../src/lib/site-store');
   const { readStory } = await import('../src/lib/project-story');
+  const { deleteR2Asset, uploadImage } = await import('../src/lib/r2');
   const { applyChanges, describeChanges, editableFields, hasSkills } = await import('./changes');
+  const { IMAGE_SLOTS, listImageFiles, makePreview, placeImage, readImage, resolveImageFile } = await import('./images');
+
+  const imageFolder = path.resolve(__dirname, '../images-to-upload');
 
   type EntityType = (typeof store.ENTITY_TYPES)[number];
   type SettingType = (typeof site.SETTING_TYPES)[number];
@@ -70,6 +74,8 @@ async function main() {
       return `Saved, but the site could not be refreshed (${err.message}). It shows the change within 1 hour.`;
     }
   }
+
+  const conflict = 'This was changed somewhere else after the preview. Nothing was saved. Make a new preview and show it to the user.';
 
   const server = new McpServer({ name: 'portfolio-admin', version: '1.0.0' });
 
@@ -131,7 +137,7 @@ async function main() {
         'and call it again with `confirm: true` and the returned `updatedAt` only after the user agrees. ' +
         'New entries are drafts; set isPublished to true only when the user asks to publish. ' +
         'Story fields use names such as "story.problem"; impact and learned are lists of short points. ' +
-        'Entries cannot be deleted and images cannot be uploaded here: both are done in the admin panel.',
+        'Images are added with add_image. Entries can only be deleted in the admin panel.',
       inputSchema: {
         type: typeSchema,
         id: z.string().uuid().optional().describe('Leave out to create a new entry, and for site settings'),
@@ -143,8 +149,6 @@ async function main() {
       annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true },
     },
     async ({ type, id, changes, captions, updatedAt, confirm }) => {
-      const conflict = 'This was changed somewhere else after the preview. Nothing was saved. Make a new preview and show it to the user.';
-
       if (!isEntity(type)) {
         const setting = type as SettingType;
         const current = await site.readSetting(setting);
@@ -179,6 +183,75 @@ async function main() {
 
       const savedId = await store.saveEntity(type, ENTITY_SCHEMAS[type].parse(next));
       return reply({ saved: true, id: savedId, status: next.isPublished ? 'published' : 'draft', message: await refreshSite(), changes: diff });
+    }
+  );
+
+  server.registerTool(
+    'list_images',
+    {
+      title: 'List images ready to upload',
+      description: `Lists the PNG, JPG and WEBP files in ${imageFolder}, the only folder add_image can upload from.`,
+      inputSchema: {},
+      annotations: { readOnlyHint: true },
+    },
+    async () => {
+      const files = listImageFiles(imageFolder);
+      return reply({ folder: imageFolder, files, ...(!files.length && { message: 'No images found. Ask the user to put them in this folder.' }) });
+    }
+  );
+
+  server.registerTool(
+    'add_image',
+    {
+      title: 'Add an image to the website',
+      description:
+        'Uploads one image from the folder of list_images and puts it in an existing entry. ' +
+        'Places for projects: cover (the card on the home page; without it the main screen is used), mainScreen, features (up to 3), result, architecture. ' +
+        'For certifications: certificate. For experiences, awards and organizations: images (up to 5). ' +
+        'ALWAYS call it first without `confirm`: that uploads nothing and returns the image to look at, with what would change. ' +
+        'Check that it fits the place and shows no passwords, addresses or private data, tell the user what you see and which image it replaces, ' +
+        'and call it again with `confirm: true` and the returned `updatedAt` only after the user agrees. ' +
+        'Replaced images are deleted from storage. Add images to the same entry one after another, not at the same time.',
+      inputSchema: {
+        type: z.enum(['projects', 'certifications', 'experiences', 'awards', 'organizations']),
+        id: z.string().uuid(),
+        file: z.string().describe('File name as shown by list_images'),
+        place: z.enum(IMAGE_SLOTS),
+        caption: z.string().max(160).default('').describe('Projects only, not for the cover: one short sentence on what the image shows'),
+        focus: z
+          .object({ x: z.number().min(0).max(100), y: z.number().min(0).max(100) })
+          .optional()
+          .describe('Projects only, not for the cover: the point, in percent from the top left, that stays visible when cropped. Default: top centre'),
+        replaceUrl: z.string().optional().describe('For features and images: address of the image to replace. Leave out to add one'),
+        updatedAt: z.string().optional().describe('The updatedAt from the preview, needed with confirm'),
+        confirm: z.boolean().default(false).describe('True only after the user approved the preview'),
+      },
+      annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false },
+    },
+    async ({ type, id, file, place, caption, focus, replaceUrl, updatedAt, confirm }) => {
+      const current = await loadEntry(type, id);
+      const { bytes, mimeType, width, height } = await readImage(resolveImageFile(imageFolder, file));
+      const withImage = (url: string) => placeImage(type, current, place, { url, caption, width, height, ...(focus && { focus }) }, replaceUrl);
+
+      // Checked with a stand-in address first, so a refused entry leaves no file behind
+      const draft = withImage('/api/media/new-image');
+      const table = store.entityTable(type);
+      const others = 'slug' in draft ? await db.select({ id: table.id, slug: table.slug }).from(table) : [];
+      const problems = entityProblems(type, draft, others);
+      if (!confirm || problems.length) {
+        const info = { saved: false, entry: nameOf(current), file, width, height, sizeKB: Math.round(bytes.length / 1024), changes: describeChanges(current, draft, []), problems, updatedAt: current.updatedAt };
+        return { content: [...reply(info).content, { type: 'image' as const, data: await makePreview(bytes), mimeType: 'image/jpeg' }] };
+      }
+      if (updatedAt !== current.updatedAt) throw new Error(conflict);
+
+      const url = await uploadImage(path.basename(file), mimeType, bytes);
+      try {
+        await store.saveEntity(type, ENTITY_SCHEMAS[type].parse(withImage(url)));
+      } catch (err) {
+        await deleteR2Asset(url);
+        throw err;
+      }
+      return reply({ saved: true, entry: nameOf(current), place, url, message: await refreshSite(), next: 'Make a new preview before adding another image to this entry.' });
     }
   );
 

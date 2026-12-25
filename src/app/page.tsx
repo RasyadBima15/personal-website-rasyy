@@ -1,5 +1,5 @@
 import { db } from '@/db';
-import { sortCertifications } from '@/lib/certifications';
+import { sortNewestFirst } from '@/lib/newest-first';
 import * as schema from '@/db/schema';
 import { eq, asc, getTableColumns } from 'drizzle-orm';
 import { ImageGallery } from '@/components/public/image-gallery';
@@ -85,9 +85,9 @@ export default async function HomePage() {
     experiencesRaw = experiencesData;
     certificationsRaw = certificationsData;
     educationList = educationData;
-    awardsList = awardsData;
+    awardsList = sortNewestFirst(awardsData);
     languagesList = languagesData;
-    organizationsList = organizationsData;
+    organizationsList = sortNewestFirst(organizationsData);
     projSkillsJunction = projSkillsData;
     expSkillsJunction = expSkillsData;
     certSkillsJunction = certSkillsData;
@@ -104,12 +104,12 @@ export default async function HomePage() {
     skillIds: projSkillsJunction.filter((j) => j.projectId === p.id).map((j) => j.skillId),
   }));
 
-  const experiences = experiencesRaw.map((e) => ({
+  const experiences = sortNewestFirst(experiencesRaw).map((e) => ({
     ...e,
     skillIds: expSkillsJunction.filter((j) => j.experienceId === e.id).map((j) => j.skillId),
   }));
 
-  const certifications = sortCertifications(certificationsRaw).map((c) => ({
+  const certifications = sortNewestFirst(certificationsRaw).map((c) => ({
     ...c,
     skillIds: certSkillsJunction.filter((j) => j.certificationId === c.id).map((j) => j.skillId),
   }));
@@ -162,7 +162,7 @@ export default async function HomePage() {
 
       {/* 4. Education & Honors */}
       <section id="education" className="max-w-6xl mx-auto px-6 sm:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div className="space-y-12">
           {/* Education */}
           <div className="space-y-6">
             <div className="pb-3 border-b border-border flex items-center justify-between">
@@ -195,7 +195,7 @@ export default async function HomePage() {
           </div>
 
           {/* Honors & Awards */}
-          <div className="space-y-6">
+          <section id="honors" className="space-y-6">
             <div className="pb-3 border-b border-border flex items-center justify-between">
               <div data-reveal>
                 <span className="text-xs font-mono font-semibold tracking-widest text-warm-orange uppercase">Recognition</span>
@@ -204,19 +204,22 @@ export default async function HomePage() {
               <Trophy className="w-5 h-5 text-brand-muted" />
             </div>
 
-            <div className="space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {awardsList.map((award) => (
-                <div key={award.id} data-reveal className="bg-white rounded-3xl border border-border p-6 shadow-sm space-y-2">
+                <div key={award.id} data-reveal className="bg-white rounded-3xl border border-border p-6 shadow-sm space-y-2 flex flex-col">
                   <h4 className="text-base font-bold text-brand-dark">{award.title}</h4>
                   <p className="text-xs font-mono text-warm-orange font-semibold">{award.issuer} • {award.dateAwarded}</p>
                   {award.description && (
                     <p className="text-xs text-brand-muted leading-relaxed">{award.description}</p>
                   )}
-                  <ImageGallery variant="strip" images={award.imageUrls} alt={award.title} />
+                  {/* Pushed down, so the images of a row line up whatever the length of the text */}
+                  <div className="!mt-auto">
+                    <ImageGallery variant="large" images={award.imageUrls} alt={award.title} />
+                  </div>
                 </div>
               ))}
             </div>
-          </div>
+          </section>
         </div>
       </section>
 

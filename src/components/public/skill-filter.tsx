@@ -6,7 +6,7 @@ import { ImageGallery } from '@/components/public/image-gallery';
 import { WorkSearchInput } from '@/components/public/work-search-input';
 import type { Expertise } from '@/lib/expertise';
 import Link from 'next/link';
-import { ArrowUpRight, Github, ExternalLink, Lock, Calendar, Building2, Award, Sparkles } from 'lucide-react';
+import { ArrowUpRight, ChevronDown, Github, ExternalLink, Lock, Calendar, Building2, Award, Sparkles } from 'lucide-react';
 
 interface Skill {
   id: string;
@@ -50,6 +50,8 @@ interface CertificationItem {
   skillIds: string[];
 }
 
+const PROJECT_LIMIT = 4;
+
 const QUICK_SEARCHES = ['LLM', 'RAG', 'FastAPI', 'PostgreSQL'];
 
 export function SkillFilter({
@@ -67,6 +69,7 @@ export function SkillFilter({
 }) {
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState<string[]>([]);
+  const [showAllProjects, setShowAllProjects] = useState(false);
   // Picked tags plus whatever is being typed; an item needs to match only one of them
   const needles = [...selected, query.trim()].filter(Boolean).map((t) => t.toLowerCase());
 
@@ -78,6 +81,16 @@ export function SkillFilter({
     );
 
   const filteredProjects = projects.filter((p) => matches(p.skillIds, p.title, p.tagline));
+  // A search shows every match, so results are never hidden behind the button
+  const isLimited = !needles.length && !showAllProjects;
+  const canExpand = !needles.length && projects.length > PROJECT_LIMIT;
+
+  const toggleProjects = () => {
+    setShowAllProjects(!showAllProjects);
+    // Closing removes the cards above the button, so go back to the start of the list
+    if (showAllProjects) document.getElementById('projects')?.scrollIntoView();
+  };
+
   const filteredExperiences = experiences.filter((e) =>
     matches(e.skillIds, e.role, e.company, e.description, ...(e.highlights || []))
   );
@@ -193,11 +206,15 @@ export function SkillFilter({
 
         {noMatch(filteredProjects, 'No projects match the selected skills.')}
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 empty:hidden">
+        <div id="project-list" className="grid grid-cols-1 md:grid-cols-2 gap-8 empty:hidden">
           {filteredProjects.map((project, idx) => (
             <div
               key={project.id}
-              data-reveal className="bg-white rounded-4xl border border-border overflow-hidden shadow-sm hover:shadow-md hover:border-brand-dark transition duration-300 flex flex-col group"
+              data-reveal
+              // Hidden with CSS instead of left out, so search engines still find every project
+              className={`bg-white rounded-4xl border border-border overflow-hidden shadow-sm hover:shadow-md hover:border-brand-dark transition duration-300 flex-col group ${
+                isLimited && idx >= PROJECT_LIMIT ? 'hidden' : 'flex'
+              }`}
             >
               {/* Project Image */}
               <div className="relative aspect-[16/10] w-full bg-surface-elevated overflow-hidden">
@@ -265,6 +282,21 @@ export function SkillFilter({
             </div>
           ))}
         </div>
+
+        {canExpand && (
+          <div className="text-center">
+            <button
+              type="button"
+              aria-expanded={showAllProjects}
+              aria-controls="project-list"
+              onClick={toggleProjects}
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-border bg-white text-sm font-semibold text-brand-dark hover:border-brand-dark transition"
+            >
+              {showAllProjects ? 'Show fewer' : `More projects (${projects.length - PROJECT_LIMIT})`}
+              <ChevronDown className={`w-4 h-4 transition ${showAllProjects ? 'rotate-180' : ''}`} />
+            </button>
+          </div>
+        )}
       </section>
 
       {/* 4. Experience & Skills Section (Editorial Table) */}

@@ -24,6 +24,20 @@ const ALLOWED_MIME_TYPES = [
   'image/svg+xml',
 ];
 
+/** A unique key, so a new upload never overwrites an existing file. */
+function newUploadKey(filename: string): string {
+  const cleanFilename = filename.toLowerCase().replace(/[^a-z0-9.-]+/g, '-');
+  const uploadId = Math.random().toString(36).substring(2, 10);
+  return `uploads/staging/${Date.now()}-${uploadId}-${cleanFilename}`;
+}
+
+/** Uploads a checked image from the server side and returns its site-relative address. */
+export async function uploadImage(filename: string, mimeType: string, bytes: Buffer): Promise<string> {
+  const key = newUploadKey(filename);
+  await r2Client.send(new PutObjectCommand({ Bucket: R2_BUCKET_NAME, Key: key, ContentType: mimeType, Body: bytes }));
+  return `${MEDIA_PREFIX}${key}`;
+}
+
 export async function generatePresignedUploadUrl(filename: string, mimeType: string, fileSize: number) {
   if (!ALLOWED_MIME_TYPES.includes(mimeType)) {
     throw new Error(`Disallowed file type: ${mimeType}. Allowed formats: WEBP, PNG, JPG, SVG.`);
@@ -32,9 +46,7 @@ export async function generatePresignedUploadUrl(filename: string, mimeType: str
     throw new Error(`Images can be at most ${MAX_UPLOAD_MB} MB.`);
   }
 
-  const cleanFilename = filename.toLowerCase().replace(/[^a-z0-9.-]+/g, '-');
-  const uploadId = Math.random().toString(36).substring(2, 10);
-  const stagingKey = `uploads/staging/${Date.now()}-${uploadId}-${cleanFilename}`;
+  const stagingKey = newUploadKey(filename);
 
   const command = new PutObjectCommand({
     Bucket: R2_BUCKET_NAME,

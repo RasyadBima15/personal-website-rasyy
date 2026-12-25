@@ -6,10 +6,10 @@
 3. Data diteruskan ke `Hero`, `SkillFilter`, dan `SemanticSearch` (kalau AI Matcher aktif).
 4. Kalau database gagal, halaman tetap terbit tetapi kontennya kosong. Cek log kalau halaman tiba-tiba kosong.
 
-Urutan isi: hero, kartu statistik, Expertise, Projects, Experience, Certifications, Education, lalu penghargaan, bahasa, dan organisasi.
+Urutan isi: hero, kartu statistik, Expertise, Projects, Experience, Certifications, Education, Honors & Awards, lalu bahasa dan organisasi.
 
 ### Tampilan
-- **Navbar** (`site-nav.tsx`): tautan ke tiap seksi, menandai seksi yang sedang dibuka. Di bawah lebar `lg` menjadi menu hamburger. Expertise disembunyikan kalau tidak ada kartu.
+- **Navbar** (`site-nav.tsx`): tautan ke tiap seksi, menandai seksi yang sedang dibuka. Di bawah lebar `lg` menjadi menu hamburger. Expertise disembunyikan kalau tidak ada kartu. Di layar 1024 px ruangnya hampir penuh, jadi cek lagi kalau menunya bertambah (misalnya AI Matcher diaktifkan).
 - **Hero** (`hero.tsx`): foto di tengah, "Hey, there" di belakang kepala, bagian bawah foto memudar. Pakai foto PNG transparan. Bahu yang terpotong di file akan terlihat lurus. Tanpa foto, areanya kosong.
 - **Footer** (`layout.tsx`): nama, Email, GitHub, LinkedIn, CV. Navbar dan footer disembunyikan di `/admin`.
 - **Animasi**: teks hero pakai CSS (`globals.css`), elemen ber-`data-reveal` muncul saat digulir (`reveal-on-scroll.tsx`). Animasi mati kalau perangkat meminta *reduced motion*.
@@ -24,9 +24,11 @@ Urutan isi: hero, kartu statistik, Expertise, Projects, Experience, Certificatio
 | `/admin/settings` | saklar AI Matcher, link CV (PDF), GitHub, LinkedIn. Link wajib `https`, kosong berarti disembunyikan. Juga email, serta judul dan deskripsi situs untuk tab browser, Google, dan pratinjau link |
 | `/admin/[entity]` | proyek, pengalaman, skill, sertifikasi, dan data lain |
 
-Gambar di form `/admin/[entity]`: sertifikasi 1 gambar; proyek punya tempat sendiri untuk tiap jenis gambar (lihat Detail proyek); pengalaman, penghargaan, dan organisasi sampai 5 gambar (bisa digeser urutannya dan dihapus). Di halaman publik tampil sebagai thumbnail yang bisa diperbesar (`image-gallery.tsx`).
+Gambar di form `/admin/[entity]`: sertifikasi 1 gambar; proyek punya tempat sendiri untuk tiap jenis gambar (lihat Detail proyek); pengalaman, penghargaan, dan organisasi sampai 5 gambar (bisa digeser urutannya dan dihapus). Di halaman publik tampil sebagai gambar yang bisa diperbesar (`image-gallery.tsx`): besar untuk sertifikasi dan penghargaan, kecil untuk pengalaman dan organisasi.
 
-Urutan semua jenis data diatur dengan tombol panah di tabel `/admin/[entity]`, dan sama dengan urutan di halaman publik. Khusus sertifikasi, yang bergambar selalu tampil lebih dulu, jadi panah hanya menukar urutan sesama kelompok (`lib/certifications.ts`).
+Pengalaman, sertifikasi, penghargaan, dan organisasi diurutkan otomatis dari yang terbaru (`lib/newest-first.ts`). Yang belum punya tanggal selesai dianggap masih berjalan dan tampil paling atas. Jenis data lain diatur dengan tombol panah di tabel `/admin/[entity]`. Urutan di admin sama dengan di halaman publik.
+
+Pemilih skill di form (`relational-combobox.tsx`) mencari berdasarkan nama atau kategori.
 
 Centang **Published** dilepas berarti draft: data tersimpan tetapi tidak tampil di halaman publik, dan halaman detail proyeknya tidak bisa dibuka.
 
@@ -97,11 +99,19 @@ Gambar yang diunggah tetapi batal disimpan tertinggal di R2. Kartu Storage di da
 | `list_entries` | daftar isi, dengan status Published atau Draft |
 | `get_entry` | baca satu data atau pengaturan, beserta kolom yang bisa diubah |
 | `save_entry` | ubah sebagian kolom atau buat data baru |
+| `list_images` | daftar gambar di folder `images-to-upload/` |
+| `add_image` | unggah satu gambar ke proyek, sertifikasi, pengalaman, penghargaan, atau organisasi |
 
 - `save_entry` tanpa `confirm` hanya menampilkan teks lama dan baru. Data baru ditulis setelah dipanggil lagi dengan `confirm: true`.
 - Validasinya sama dengan form admin, dan penyimpanan ditolak kalau data sudah berubah sejak pratinjau.
-- Data baru menjadi Draft. Hapus data dan unggah gambar hanya bisa lewat admin.
+- Data baru menjadi Draft. Hapus data hanya bisa lewat admin.
+- **Gambar:** taruh file PNG, JPG, atau WEBP (maksimal 5 MB) di `images-to-upload/`, boleh dalam subfolder. Folder ini tidak masuk Git, dan file di luarnya ditolak. SVG dan foto profil tetap lewat admin.
+- `add_image` tanpa `confirm` hanya menampilkan gambar dan tempatnya. Setelah dikonfirmasi, gambar diunggah ke R2. Gambar lama yang diganti ikut dihapus dari R2.
+- Data kamera di foto, termasuk lokasi, dibuang sebelum diunggah (`mcp/images.ts`).
 - Kalau `SITE_URL` dan `REVALIDATE_SECRET` diisi, website online langsung disegarkan lewat `/api/revalidate`. Kalau tidak, perubahan tampil paling lambat 1 jam.
+
+## Daftar proyek di halaman utama
+Hanya 4 proyek pertama yang tampil (`PROJECT_LIMIT` di `skill-filter.tsx`), sesuai urutan di admin. Sisanya dibuka lewat tombol "More projects". Saat pengunjung mencari, semua proyek yang cocok langsung tampil.
 
 ## Filter skill
 `skill-filter.tsx` menyaring proyek, pengalaman, dan sertifikasi di browser berdasarkan `skillIds`.

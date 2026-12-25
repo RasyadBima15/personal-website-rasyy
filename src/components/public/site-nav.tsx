@@ -17,6 +17,7 @@ export function SiteNav({ showExpertise, aiMatcherEnabled }: { showExpertise: bo
     { id: 'experience', label: 'Experience', show: true },
     { id: 'certifications', label: 'Certifications', show: true },
     { id: 'education', label: 'Education', show: true },
+    { id: 'honors', label: 'Honors & Awards', show: true },
     { id: 'ai-matcher', label: 'AI Matcher', show: aiMatcherEnabled },
   ].filter((item) => item.show);
 
@@ -63,7 +64,7 @@ export function SiteNav({ showExpertise, aiMatcherEnabled }: { showExpertise: bo
 
   return (
     <>
-      <nav className="hidden lg:flex items-center gap-7 text-sm font-medium">{links('')}</nav>
+      <nav className="hidden lg:flex items-center gap-5 xl:gap-7 whitespace-nowrap text-sm font-medium">{links('')}</nav>
 
       <button
         type="button"

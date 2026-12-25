@@ -18,12 +18,14 @@ export function EntityTableClient({
   entitySlug,
   config,
   initialItems,
+  isDateSorted,
   allSkills,
   experiences,
 }: {
   entitySlug: string;
   config: EntityConfig;
   initialItems: any[];
+  isDateSorted: boolean;
   allSkills: { id: string; label: string; sublabel?: string }[];
   experiences: { id: string; role: string; company: string }[];
 }) {
@@ -83,12 +85,6 @@ export function EntityTableClient({
   };
 
   const [isReordering, setIsReordering] = useState(false);
-
-  // Items only swap within their group, because certificates with an image are always listed first
-  const canMove = (index: number, step: -1 | 1) => {
-    const target = items[index + step];
-    return Boolean(target) && Boolean(target.certificateImageUrl) === Boolean(items[index].certificateImageUrl);
-  };
 
   const handleMove = async (index: number, step: -1 | 1) => {
     const next = [...items];
@@ -237,7 +233,7 @@ export function EntityTableClient({
                         </span>
                       </td>
                       <td className="p-4 text-right space-x-1 whitespace-nowrap">
-                        {([-1, 1] as const).map((step) => {
+                        {!isDateSorted && ([-1, 1] as const).map((step) => {
                           const index = items.indexOf(item);
                           const Icon = step === -1 ? ArrowUp : ArrowDown;
                           return (
@@ -245,7 +241,7 @@ export function EntityTableClient({
                               key={step}
                               type="button"
                               onClick={() => handleMove(index, step)}
-                              disabled={isReordering || Boolean(search) || !canMove(index, step)}
+                              disabled={isReordering || Boolean(search) || !items[index + step]}
                               className="p-2 rounded-lg hover:bg-surface-elevated text-brand-muted hover:text-brand-dark transition disabled:opacity-30 disabled:pointer-events-none"
                               title={step === -1 ? 'Move up' : 'Move down'}
                               aria-label={`${step === -1 ? 'Move up' : 'Move down'}: ${mainName}`}
@@ -280,8 +276,11 @@ export function EntityTableClient({
 
       {/* Editor Modal */}
       {isModalOpen && editingItem && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4 overflow-y-auto">
-          <div className="bg-white border border-border rounded-3xl max-w-2xl w-full p-6 sm:p-8 space-y-6 my-8 max-h-[90vh] overflow-y-auto shadow-2xl">
+        // !m-0 cancels the space-y margin of the parent, which would leave a gap above the overlay
+        <div className="fixed inset-0 !m-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+          {/* The outer box clips the scrollbar to the rounded corners */}
+          <div className="bg-white border border-border rounded-3xl max-w-2xl w-full max-h-[90vh] flex overflow-hidden shadow-2xl">
+          <div className="flex-1 min-w-0 p-6 sm:p-8 space-y-6 overflow-y-auto overscroll-contain">
             <div className="flex items-center justify-between border-b border-border pb-4">
               <h2 className="text-xl font-display font-extrabold text-brand-dark uppercase">
                 {editingItem.id ? `Edit ${config.singular}` : `Create New ${config.singular}`}
@@ -964,6 +963,7 @@ export function EntityTableClient({
                 </button>
               </div>
             </form>
+          </div>
           </div>
         </div>
       )}
