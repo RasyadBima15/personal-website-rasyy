@@ -58,14 +58,14 @@ sequenceDiagram
   participant F as Form admin
   participant A as Server Action
   participant D as Database
-  F->>A: saveProjectAction(data)
+  F->>A: saveEntityAction(type, data)
   A->>A: cek sesi, validasi Zod
   A->>A: buat embedding
   A->>D: insert atau update
   A->>D: hapus lalu isi ulang relasi
   A->>A: revalidatePath
 ```
-Setiap jenis konten punya pasangan `save...Action` dan `delete...Action` di `actions/entities.ts`. Urutan disimpan lewat `reorderEntitiesAction`.
+Semua jenis konten memakai `saveEntityAction` dan `deleteEntityAction` di `actions/entities.ts`, yang meneruskan ke `lib/entity-store.ts`. Pengaturan situs lewat `lib/site-store.ts`. Urutan disimpan lewat `reorderEntitiesAction`.
 
 Sebelum dikirim, form diperiksa dulu di browser (`lib/entity-form.ts`) dengan skema Zod yang sama. Alasannya, versi produksi Next.js menyembunyikan isi pesan error dari Server Action. Server tetap memeriksa ulang.
 
@@ -89,6 +89,20 @@ Saat gambar diganti atau datanya dihapus, file lama di R2 ikut dihapus (profil, 
 ### Membersihkan gambar yang tidak dipakai
 Gambar yang diunggah tetapi batal disimpan tertinggal di R2. Kartu Storage di dashboard menghitungnya, dan tombol "Clean up" menghapusnya secara permanen. Sebuah file dianggap tidak dipakai kalau namanya tidak ada di data tersimpan mana pun (termasuk link di dalam Markdown) dan umurnya lebih dari 24 jam. Gambar yang hanya dipakai di luar website ini juga dianggap tidak dipakai.
 
+## Mengubah isi lewat Claude (MCP)
+`mcp/server.ts` dijalankan oleh Claude Desktop di komputer ini dan menulis langsung ke database dengan `.env` proyek. Website tidak perlu menyala. Cara memasangnya ada di [setup](04-setup-operasional.md).
+
+| Alat | Fungsi |
+|---|---|
+| `list_entries` | daftar isi, dengan status Published atau Draft |
+| `get_entry` | baca satu data atau pengaturan, beserta kolom yang bisa diubah |
+| `save_entry` | ubah sebagian kolom atau buat data baru |
+
+- `save_entry` tanpa `confirm` hanya menampilkan teks lama dan baru. Data baru ditulis setelah dipanggil lagi dengan `confirm: true`.
+- Validasinya sama dengan form admin, dan penyimpanan ditolak kalau data sudah berubah sejak pratinjau.
+- Data baru menjadi Draft. Hapus data dan unggah gambar hanya bisa lewat admin.
+- Kalau `SITE_URL` dan `REVALIDATE_SECRET` diisi, website online langsung disegarkan lewat `/api/revalidate`. Kalau tidak, perubahan tampil paling lambat 1 jam.
+
 ## Filter skill
 `skill-filter.tsx` menyaring proyek, pengalaman, dan sertifikasi di browser berdasarkan `skillIds`.
 
@@ -102,4 +116,4 @@ Cara kerja **sekarang** (`lib/embeddings.ts`):
 2. Tiap kata di-hash ke salah satu dari 384 posisi vektor.
 3. Vektor lowongan dibandingkan dengan vektor proyek memakai cosine similarity.
 
-Ini pencocokan kata, **bukan** pemahaman makna. Model `all-MiniLM-L6-v2` belum dipasang, walaupun paket `@xenova/transformers` sudah ada di `package.json`.
+Ini pencocokan kata, **bukan** pemahaman makna. Model `all-MiniLM-L6-v2` belum dipasang.

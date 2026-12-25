@@ -19,6 +19,7 @@ Website portofolio pribadi Rasyad Bimasatya, lengkap dengan CMS sendiri untuk me
 - Mengatur foto dan teks hero, kartu statistik, kartu Expertise, tautan CV, GitHub, dan LinkedIn, email, serta judul dan deskripsi untuk Google
 - Upload gambar ke Cloudflare R2, termasuk galeri sertifikat, pengalaman, penghargaan, dan organisasi
 - Dashboard dengan status database, pemakaian R2, jumlah draft, dan pembersihan gambar yang tidak dipakai
+- Server MCP lokal untuk membaca dan mengubah isi website lewat Claude Desktop
 - Saklar untuk AI Job Matcher
 
 > AI Job Matcher saat ini nonaktif secara default. Pencocokannya masih berbasis kata (hashing), belum memakai model embedding.
@@ -66,6 +67,7 @@ Di PowerShell, pakai `npm.cmd` dan `Copy-Item .env.example .env`.
 | `ADMIN_GITHUB_ID`, `ADMIN_EMAIL` | akun yang boleh masuk admin |
 | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME` | akses bucket R2 |
 | `NEXT_PUBLIC_R2_PUBLIC_URL` | URL publik bucket |
+| `SITE_URL`, `REVALIDATE_SECRET` | opsional, menyegarkan website online setelah disimpan lewat MCP |
 
 Daftar lengkap ada di `.env.example`. Jangan pernah commit file `.env`.
 
@@ -88,6 +90,7 @@ src/
   components/   komponen publik dan admin
   db/           skema, koneksi, seed
   lib/          auth, R2, validasi, utilitas
+mcp/            server MCP untuk Claude Desktop
 tests/unit/     unit test
 docs/panduan/   dokumentasi teknis
 ```

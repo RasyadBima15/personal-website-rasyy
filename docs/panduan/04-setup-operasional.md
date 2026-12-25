@@ -21,6 +21,7 @@ Setelah menarik kode baru yang mengubah `schema.ts`, jalankan `npm.cmd run db:pu
 | `ADMIN_GITHUB_ID`, `ADMIN_EMAIL` | akun GitHub Anda |
 | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME` | Cloudflare R2 |
 | `NEXT_PUBLIC_R2_PUBLIC_URL` | URL publik bucket |
+| `SITE_URL`, `REVALIDATE_SECRET` | opsional, untuk MCP setelah website online. Rahasianya dibuat sendiri dan diisi sama di hosting |
 
 Callback OAuth lokal: `http://localhost:3000/api/auth/callback/github`
 
@@ -35,6 +36,22 @@ Callback OAuth lokal: `http://localhost:3000/api/auth/callback/github`
 | `npm.cmd run lint` | cek kode |
 
 Jangan menjalankan `build` saat `dev` masih aktif. Pernah membuat tombol tidak bisa diklik karena folder `.next` tertimpa. Solusinya: hentikan server, hapus `.next`, jalankan lagi.
+
+## MCP untuk Claude Desktop (opsional)
+Butuh Node.js 20.12 ke atas. Buka `%AppData%\Claude\claude_desktop_config.json`, tambahkan `portfolio-admin` ke `mcpServers`, lalu tutup Claude Desktop sepenuhnya dan buka lagi. Sesuaikan alamat foldernya:
+```json
+{
+  "mcpServers": {
+    "portfolio-admin": {
+      "command": "node",
+      "args": [
+        "C:\\ALAMAT\\PROYEK\\node_modules\\tsx\\dist\\cli.mjs",
+        "C:\\ALAMAT\\PROYEK\\mcp\\server.ts"
+      ]
+    }
+  }
+}
+```
 
 ## Deploy ke Vercel (disarankan)
 1. Import repo `RasyadBima15/personal-website-rasyy`.

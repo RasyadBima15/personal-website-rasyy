@@ -37,18 +37,19 @@ src/
     page.tsx           halaman utama
     projects/[slug]/   detail proyek
     admin/             dashboard, login, profile, statistics, expertise, settings, [entity]
-    api/               auth, sign-upload, media
+    api/               auth, sign-upload, media, revalidate
   actions/             Server Actions (tulis ke database)
   components/public/   hero, navbar, pencarian, skill filter, galeri gambar, lightbox, kolase cerita proyek, animasi, AI matcher
   components/admin/    sidebar, uploader, kolom gambar, kolom Markdown, kolom cerita proyek, pengatur fokus gambar, combobox, dialog konfirmasi, pesan status
   components/          markdown-content.tsx (dipakai halaman proyek dan pratinjau admin)
   db/                  schema.ts, index.ts (koneksi), seed.ts
   lib/                 auth, r2, media, content, expertise, stats, features, embeddings, validations, certifications,
-                       contact, entity-form, system-status, unused-files, project-story, projects
+                       contact, entity-form, system-status, unused-files, project-story, projects, entity-store dan site-store (baca tulis data, dipakai admin dan MCP)
   config/entities.ts   daftar jenis konten di admin
   middleware.ts        penjaga rute /admin
 drizzle/               file migrasi SQL (tidak masuk Git)
-tests/unit/            tes auth, embeddings, validasi, form admin, cerita proyek, gambar tidak terpakai
+mcp/                   server MCP: server.ts (alat), changes.ts (perubahan sebagian)
+tests/unit/            tes auth, perubahan MCP, embeddings, validasi, form admin, cerita proyek, gambar tidak terpakai
 ```
 
 ## Konsep Next.js yang dipakai

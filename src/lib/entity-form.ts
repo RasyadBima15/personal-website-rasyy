@@ -2,7 +2,7 @@ import type { ZodTypeAny } from 'zod';
 import { readStory } from './project-story';
 import * as schemas from './validations';
 
-const ENTITY_SCHEMAS: Record<string, ZodTypeAny> = {
+export const ENTITY_SCHEMAS: Record<string, ZodTypeAny> = {
   projects: schemas.projectSchema,
   experiences: schemas.workExperienceSchema,
   skills: schemas.nicheSkillSchema,

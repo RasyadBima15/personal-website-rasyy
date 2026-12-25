@@ -10,26 +10,7 @@ import { StatusBanner, type Status } from '@/components/admin/status-banner';
 import { ProjectStoryFields } from '@/components/admin/project-story-fields';
 import { StoryImagesField } from '@/components/admin/story-images-field';
 import { RelationalCombobox } from '@/components/admin/relational-combobox';
-import {
-  saveProjectAction,
-  deleteProjectAction,
-  saveExperienceAction,
-  deleteExperienceAction,
-  saveSkillAction,
-  deleteSkillAction,
-  saveCertificationAction,
-  deleteCertificationAction,
-  reorderEntitiesAction,
-  isEntityCurrentAction,
-  saveEducationAction,
-  deleteEducationAction,
-  saveAwardAction,
-  deleteAwardAction,
-  saveLanguageAction,
-  deleteLanguageAction,
-  saveOrganizationAction,
-  deleteOrganizationAction,
-} from '@/actions/entities';
+import { deleteEntityAction, isEntityCurrentAction, reorderEntitiesAction, saveEntityAction } from '@/actions/entities';
 import type { ProjectStory } from '@/lib/project-story';
 import { entityProblems, newEntityItem, slugify } from '@/lib/entity-form';
 
@@ -137,14 +118,7 @@ export function EntityTableClient({
     if (!isConfirmed) return;
     setStatusMessage(null);
     try {
-      if (entitySlug === 'projects') await deleteProjectAction(id);
-      else if (entitySlug === 'experiences') await deleteExperienceAction(id);
-      else if (entitySlug === 'skills') await deleteSkillAction(id);
-      else if (entitySlug === 'certifications') await deleteCertificationAction(id);
-      else if (entitySlug === 'education') await deleteEducationAction(id);
-      else if (entitySlug === 'awards') await deleteAwardAction(id);
-      else if (entitySlug === 'languages') await deleteLanguageAction(id);
-      else if (entitySlug === 'organizations') await deleteOrganizationAction(id);
+      await deleteEntityAction(entitySlug, id);
 
       setItems((prev) => prev.filter((i) => i.id !== id));
       setStatusMessage({ text: `"${name}" was deleted.` });
@@ -177,15 +151,7 @@ export function EntityTableClient({
         return;
       }
 
-      let res: any;
-      if (entitySlug === 'projects') res = await saveProjectAction(item);
-      else if (entitySlug === 'experiences') res = await saveExperienceAction(item);
-      else if (entitySlug === 'skills') res = await saveSkillAction(item);
-      else if (entitySlug === 'certifications') res = await saveCertificationAction(item);
-      else if (entitySlug === 'education') res = await saveEducationAction(item);
-      else if (entitySlug === 'awards') res = await saveAwardAction(item);
-      else if (entitySlug === 'languages') res = await saveLanguageAction(item);
-      else if (entitySlug === 'organizations') res = await saveOrganizationAction(item);
+      const res = await saveEntityAction(entitySlug, item);
 
       if (res?.success) {
         openedAs.current = '';

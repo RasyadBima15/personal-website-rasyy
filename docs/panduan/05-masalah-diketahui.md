@@ -16,5 +16,4 @@ Ditemukan dari membaca kode, belum diuji dengan menjalankan aplikasi. Centang ka
 
 ## Perbaikan berikutnya
 - [ ] Simpan relasi belum dalam transaksi. Kalau gagal di tengah, relasi bisa hilang. Driver `neon-http` juga terbatas untuk transaksi interaktif.
-- [ ] Gambar lama di R2 dihapus sebelum update database berhasil.
 - [ ] `ADMIN_DEV_BYPASS_SECRET` biarkan kosong kalau tidak dipakai.
