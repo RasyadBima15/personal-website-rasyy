@@ -3,10 +3,12 @@ import * as schema from '@/db/schema';
 import { eq } from 'drizzle-orm';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import Image from 'next/image';
-import { toMediaUrl } from '@/lib/media';
+import { StoryCollage } from '@/components/public/story-collage';
+import { StoryImages } from '@/components/public/story-images';
+import { readStory } from '@/lib/project-story';
+import { selectProjects } from '@/lib/projects';
 import { MarkdownContent } from '@/components/markdown-content';
-import { ArrowLeft, ArrowUpRight, Github, ExternalLink, Calendar, Layers } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowUpRight, Github, ExternalLink, Lock } from 'lucide-react';
 
 export const revalidate = 3600; // 1-hour ISR cache
 
@@ -20,11 +22,7 @@ export async function generateStaticParams() {
 }
 
 export default async function ProjectDetailPage({ params }: { params: { slug: string } }) {
-  const [project] = await db
-    .select()
-    .from(schema.projects)
-    .where(eq(schema.projects.slug, params.slug))
-    .limit(1);
+  const [project] = await selectProjects(eq(schema.projects.slug, params.slug));
 
   if (!project?.isPublished) {
     notFound();
@@ -55,57 +53,70 @@ export default async function ProjectDetailPage({ params }: { params: { slug: st
     .where(eq(schema.projectExperiences.projectId, project.id))
     .limit(1);
 
+  const story = readStory(project.story);
+  const cover = project.architectureImageUrl ? [{ url: project.architectureImageUrl, caption: '' }] : [];
+  const eyebrow = [
+    project.isFeatured ? 'Featured case study' : 'Case study',
+    story.year || project.completionDate?.slice(0, 4),
+    linkedExp?.company,
+  ].filter(Boolean);
+  const facts = [
+    { label: 'My role', value: story.role },
+    { label: 'Team', value: story.team },
+  ].filter((fact) => fact.value);
+
+  // The cover is only used when there is no main screen, so the same product is not shown twice
+  const images = [...(story.mainScreen.length > 0 ? story.mainScreen : cover), ...story.features];
+  const hasStory = Boolean(story.problem || story.solution || story.impact.length > 0);
+  const storyText = (
+    <>
+      {story.problem && (
+        <StorySection title="The Problem">
+          <StoryText>{story.problem}</StoryText>
+        </StorySection>
+      )}
+      {story.solution && (
+        <StorySection title="What I Built">
+          <StoryText>{story.solution}</StoryText>
+        </StorySection>
+      )}
+      {story.impact.length > 0 && (
+        <StorySection title="Impact">
+          <StoryPoints points={story.impact} />
+        </StorySection>
+      )}
+    </>
+  );
+
   return (
-    <article className="max-w-4xl mx-auto px-6 sm:px-8 py-16 space-y-12">
-      {/* Back button */}
-      <div>
-        <Link
-          href="/#projects"
-          className="inline-flex items-center gap-2 text-xs font-semibold text-brand-muted hover:text-brand-dark transition"
-        >
-          <ArrowLeft className="w-4 h-4" /> Back to All Projects
-        </Link>
-      </div>
+    <article className="max-w-6xl mx-auto px-6 sm:px-8 py-12 sm:py-16 space-y-14">
+      <Link
+        href="/#projects"
+        className="inline-flex items-center gap-2 text-xs font-semibold text-brand-muted hover:text-brand-dark transition"
+      >
+        <ArrowLeft className="w-4 h-4" /> Back to All Projects
+      </Link>
 
-      {/* Header */}
-      <div className="space-y-6 pb-8 border-b border-border">
-        <div className="flex flex-wrap items-center gap-3">
-          {project.isFeatured && (
-            <span className="px-3 py-1 rounded-full bg-warm-apricot/80 border border-warm-amber/30 text-amber-900 font-mono text-xs font-bold">
-              Featured Case Study
-            </span>
-          )}
-          {linkedExp && (
-            <span className="px-3 py-1 rounded-full bg-white border border-border text-brand-dark font-mono text-xs flex items-center gap-1.5 shadow-sm">
-              <Layers className="w-3.5 h-3.5 text-warm-orange" /> Produced @ {linkedExp.company}
-            </span>
-          )}
-          {project.completionDate && (
-            <span className="text-xs font-mono text-brand-muted flex items-center gap-1">
-              <Calendar className="w-3.5 h-3.5" /> Completed: {project.completionDate}
-            </span>
-          )}
-        </div>
-
-        <h1 className="text-4xl sm:text-5xl font-display font-extrabold text-brand-dark tracking-tight leading-tight">
+      {/* Summary */}
+      <header className="space-y-6">
+        <p className="text-xs font-mono font-semibold text-warm-orange">{eyebrow.join(' · ')}</p>
+        <h1 className="max-w-4xl text-3xl sm:text-5xl font-display font-extrabold text-brand-dark tracking-tight leading-tight">
           {project.title}
         </h1>
-        <p className="text-base sm:text-lg text-brand-muted leading-relaxed max-w-2xl">
-          {project.tagline}
-        </p>
+        <p className="text-base sm:text-lg text-brand-muted leading-relaxed max-w-2xl">{project.tagline}</p>
 
-        {/* Action Links */}
-        <div className="flex flex-wrap items-center gap-4 pt-2">
-          {project.repoUrl && (
-            <a
-              href={project.repoUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white hover:border-brand-dark border border-border text-xs font-semibold text-brand-dark transition shadow-sm"
-            >
-              <Github className="w-4 h-4" /> Source Code Repository <ArrowUpRight className="w-3.5 h-3.5" />
-            </a>
-          )}
+        {facts.length > 0 && (
+          <dl className="grid grid-cols-2 sm:flex sm:flex-wrap gap-x-10 gap-y-4 py-5 border-y border-border">
+            {facts.map(({ label, value }) => (
+              <div key={label}>
+                <dt className="text-xs font-mono text-brand-muted">{label}</dt>
+                <dd className="text-sm font-semibold text-brand-dark mt-0.5">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+
+        <div className="flex flex-wrap items-center gap-3">
           {project.demoUrl && (
             <a
               href={project.demoUrl}
@@ -113,52 +124,92 @@ export default async function ProjectDetailPage({ params }: { params: { slug: st
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-brand-dark hover:bg-neutral-800 text-white text-xs font-semibold transition shadow-sm"
             >
-              <ExternalLink className="w-4 h-4" /> Live Interactive Deployment <ArrowUpRight className="w-3.5 h-3.5" />
+              <ExternalLink className="w-4 h-4" /> Live Demo <ArrowUpRight className="w-3.5 h-3.5" />
             </a>
           )}
+          {project.repoUrl ? (
+            <a
+              href={project.repoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white hover:border-brand-dark border border-border text-xs font-semibold text-brand-dark transition shadow-sm"
+            >
+              <Github className="w-4 h-4" /> Source Code <ArrowUpRight className="w-3.5 h-3.5" />
+            </a>
+          ) : (
+            <span className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-border text-xs text-brand-muted">
+              <Lock className="w-4 h-4 shrink-0" /> Private code{story.privateReason && `: ${story.privateReason}`}
+            </span>
+          )}
+          <a
+            href="#technical"
+            className="inline-flex items-center gap-2 px-3 py-2.5 text-xs font-semibold text-brand-dark hover:text-warm-orange transition"
+          >
+            Jump to technical details <ArrowDown className="w-3.5 h-3.5" />
+          </a>
         </div>
-      </div>
+      </header>
 
-      {/* Associated Skills */}
-      {linkedSkills.length > 0 && (
-        <div className="space-y-3">
-          <h3 className="text-xs font-mono font-semibold text-brand-muted uppercase tracking-wider">
-            Technical Architecture Stack
-          </h3>
-          <div className="flex flex-wrap gap-2">
+      {/* The story, for every reader */}
+      {hasStory && images.length > 0 ? (
+        <StoryCollage images={images} results={story.result} alt={project.title}>
+          {storyText}
+        </StoryCollage>
+      ) : (
+        <>
+          {hasStory && <div className="max-w-2xl space-y-10">{storyText}</div>}
+          <StoryImages images={[...images, ...story.result]} alt={project.title} />
+        </>
+      )}
+
+      {/* For technical readers */}
+      <section id="technical" className="bg-white rounded-3xl border border-border p-6 sm:p-10 shadow-sm space-y-8">
+        <h2 className="text-2xl sm:text-3xl font-display font-extrabold text-brand-dark">How It Works</h2>
+        {linkedSkills.length > 0 && (
+          <ul className="flex flex-wrap gap-2">
             {linkedSkills.map((s) => (
-              <span
-                key={s.id}
-                className="px-3.5 py-1.5 rounded-full bg-white border border-border text-xs font-mono text-brand-dark shadow-sm"
-              >
+              <li key={s.id} className="px-3.5 py-1.5 rounded-full bg-[#FAF9F6] border border-border text-xs font-mono text-brand-dark">
                 {s.name}
-              </span>
+              </li>
             ))}
-          </div>
-        </div>
-      )}
-
-      {/* Architecture Visual Diagram / Hero Image */}
-      {project.architectureImageUrl && (
-        <div className="space-y-3">
-          <h3 className="text-xs font-mono font-semibold text-brand-muted uppercase tracking-wider">
-            Architecture Blueprint & Workflow
-          </h3>
-          <div className="relative aspect-[16/9] w-full rounded-3xl overflow-hidden border border-border shadow-sm bg-white">
-            <Image
-              src={toMediaUrl(project.architectureImageUrl)}
-              alt={`${project.title} Architectural Blueprint`}
-              fill
-              className="object-cover"
-            />
-          </div>
-        </div>
-      )}
-
-      {/* Markdown Deep Dive Article */}
-      <div className="bg-white rounded-3xl border border-border p-8 sm:p-12 shadow-sm">
+          </ul>
+        )}
+        <StoryImages images={story.architecture} alt={`${project.title} architecture`} />
         <MarkdownContent>{project.deepDiveMarkdown}</MarkdownContent>
-      </div>
+      </section>
+
+      {story.learned.length > 0 && (
+        <StorySection title="What I Learned">
+          <StoryPoints points={story.learned} />
+        </StorySection>
+      )}
     </article>
+  );
+}
+
+function StorySection({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="space-y-4">
+      <h2 className="text-2xl sm:text-3xl font-display font-extrabold text-brand-dark">{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+function StoryText({ children }: { children: string }) {
+  return <p className="max-w-2xl text-base text-brand-dark/80 leading-relaxed whitespace-pre-line">{children}</p>;
+}
+
+function StoryPoints({ points }: { points: string[] }) {
+  if (points.length === 0) return null;
+  return (
+    <ul className="max-w-2xl space-y-3">
+      {points.map((point) => (
+        <li key={point} className="flex gap-3 text-base text-brand-dark/80 leading-relaxed">
+          <span aria-hidden className="mt-2.5 w-1.5 h-1.5 shrink-0 rounded-full bg-warm-orange" />
+          {point}
+        </li>
+      ))}
+    </ul>
   );
 }

@@ -1,0 +1,62 @@
+import { z } from 'zod';
+
+// Uploaded images are stored as site-relative /api/media/ paths
+export const imageUrlSchema = z.union([z.string().url(), z.string().startsWith('/api/media/')]);
+
+export const MAX_FEATURE_IMAGES = 3;
+
+const storyImageSchema = z.object({
+  url: imageUrlSchema,
+  caption: z.string().trim().max(160).default(''),
+  // Measured during upload, so the page can place landscape and portrait images without shifting. Missing for some SVGs.
+  width: z.number().int().positive().optional(),
+  height: z.number().int().positive().optional(),
+  // The point, in percent from the top left, that stays visible when the image is cropped to a thumbnail
+  focus: z.object({ x: z.number().min(0).max(100), y: z.number().min(0).max(100) }).optional(),
+});
+
+const points = z.array(z.string().trim().min(1).max(300)).max(8).default([]);
+
+/** The part of a project page written for every reader. An empty field is left out of the page. */
+export const projectStorySchema = z.object({
+  role: z.string().trim().max(100).default(''),
+  team: z.string().trim().max(100).default(''),
+  year: z.string().trim().max(20).default(''),
+  privateReason: z.string().trim().max(160).default(''),
+  problem: z.string().trim().max(1500).default(''),
+  solution: z.string().trim().max(1500).default(''),
+  impact: points,
+  learned: points,
+  mainScreen: z.array(storyImageSchema).max(1).default([]),
+  features: z.array(storyImageSchema).max(MAX_FEATURE_IMAGES).default([]),
+  result: z.array(storyImageSchema).max(1).default([]),
+  architecture: z.array(storyImageSchema).max(1).default([]),
+});
+
+export type StoryImage = z.infer<typeof storyImageSchema>;
+
+// The top of a screenshot matters most, so that is what stays visible until a focus is chosen
+export const DEFAULT_FOCUS = { x: 50, y: 0 };
+
+/** The CSS object-position for a cropped image. */
+export function cropPosition({ focus }: StoryImage): string {
+  const { x, y } = focus ?? DEFAULT_FOCUS;
+  return `${x}% ${y}%`;
+}
+
+export type ProjectStory = z.infer<typeof projectStorySchema>;
+
+/** Fills in missing fields. Projects saved before this feature have an empty story. */
+export function readStory(value: unknown): ProjectStory {
+  const parsed = projectStorySchema.safeParse(value ?? {});
+  return parsed.success ? parsed.data : projectStorySchema.parse({});
+}
+
+/** Every uploaded file of a project: the cover and the story images. */
+export function projectImageUrls(project: { architectureImageUrl?: string | null; story?: unknown }): string[] {
+  const { mainScreen, features, result, architecture } = readStory(project.story);
+  return [
+    ...(project.architectureImageUrl ? [project.architectureImageUrl] : []),
+    ...[...mainScreen, ...features, ...result, ...architecture].map((image) => image.url),
+  ];
+}

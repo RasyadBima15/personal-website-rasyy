@@ -7,7 +7,7 @@ Ditemukan dari membaca kode, belum diuji dengan menjalankan aplikasi. Centang ka
 - [ ] Panel telemetri sudah tidak dipasang, file `telemetry-drawer.tsx` bisa dihapus.
 - [ ] **Nomor telepon masih ada di riwayat Git** (dulu di `resume.json`, sekarang sudah dihapus). Terlihat kalau repo publik.
 - [ ] **File upload tetap di folder `staging/`.** Fungsi pemindahan `promoteStagingAsset` tidak pernah dipanggil. Jangan pasang aturan hapus otomatis 24 jam untuk `staging/`, karena gambar yang sedang dipakai akan hilang.
-- [ ] **Link repo di data seed** masih mengarah ke `github.com/rasyad`. Periksa di admin.
+- [ ] **Data seed** masih memakai link repo `github.com/rasyad` dan foto stok Unsplash sebagai Cover. Ganti lewat admin.
 
 ## Kalau mau pakai Docker
 - [ ] `Dockerfile` menyalin folder `public/` yang tidak ada, jadi build kemungkinan gagal.

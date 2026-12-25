@@ -7,6 +7,8 @@ import { useConfirm } from '@/components/admin/confirm-dialog';
 import { ImagesField } from '@/components/admin/images-field';
 import { MarkdownField } from '@/components/admin/markdown-field';
 import { StatusBanner, type Status } from '@/components/admin/status-banner';
+import { ProjectStoryFields } from '@/components/admin/project-story-fields';
+import { StoryImagesField } from '@/components/admin/story-images-field';
 import { RelationalCombobox } from '@/components/admin/relational-combobox';
 import {
   saveProjectAction,
@@ -18,6 +20,7 @@ import {
   saveCertificationAction,
   deleteCertificationAction,
   reorderEntitiesAction,
+  isEntityCurrentAction,
   saveEducationAction,
   deleteEducationAction,
   saveAwardAction,
@@ -27,6 +30,7 @@ import {
   saveOrganizationAction,
   deleteOrganizationAction,
 } from '@/actions/entities';
+import type { ProjectStory } from '@/lib/project-story';
 import { entityProblems, newEntityItem, slugify } from '@/lib/entity-form';
 
 export function EntityTableClient({
@@ -76,6 +80,9 @@ export function EntityTableClient({
     setProblems([]);
     setIsModalOpen(true);
   };
+
+  const updateStory = (changes: Partial<ProjectStory>) =>
+    setEditingItem((item: any) => ({ ...item, story: { ...item.story, ...changes } }));
 
   const closeForm = async () => {
     if (
@@ -149,9 +156,12 @@ export function EntityTableClient({
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
+    const withoutBlanks = (lines: string[]) => lines.map((line) => line.trim()).filter(Boolean);
+    const { highlights, story } = editingItem;
     const item = {
       ...editingItem,
-      ...(editingItem.highlights && { highlights: editingItem.highlights.map((h: string) => h.trim()).filter(Boolean) }),
+      ...(highlights && { highlights: withoutBlanks(highlights) }),
+      ...(story && { story: { ...story, impact: withoutBlanks(story.impact), learned: withoutBlanks(story.learned) } }),
     };
     const found = entityProblems(entitySlug, item, items);
     setProblems(found);
@@ -161,6 +171,12 @@ export function EntityTableClient({
     setStatusMessage(null);
 
     try {
+      // An older copy of the form would silently undo changes made in another tab
+      if (item.id && !(await isEntityCurrentAction(entitySlug, item.id, new Date(item.updatedAt).toISOString()))) {
+        setProblems(['This entry was changed somewhere else. Reload the page to get the latest version. Nothing was saved.']);
+        return;
+      }
+
       let res: any;
       if (entitySlug === 'projects') res = await saveProjectAction(item);
       else if (entitySlug === 'experiences') res = await saveExperienceAction(item);
@@ -355,13 +371,38 @@ export function EntityTableClient({
 
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-brand-dark font-semibold mb-1">Repo URL</label>
+                      <label htmlFor="repo-url" className="block text-brand-dark font-semibold mb-1">Repo URL</label>
+                      {/* A project without a link (null) is shown as private on the site */}
                       <input
+                        id="repo-url"
                         type="url"
-                        value={editingItem.repoUrl || ''}
-                        onChange={(e) => setEditingItem({ ...editingItem, repoUrl: e.target.value || null })}
-                        className="w-full px-3 py-2 bg-[#FAF9F6] border border-border rounded-xl text-brand-dark focus:bg-white focus:border-brand-dark transition"
+                        required={editingItem.repoUrl != null}
+                        disabled={editingItem.repoUrl == null}
+                        value={editingItem.repoUrl ?? ''}
+                        onChange={(e) => setEditingItem({ ...editingItem, repoUrl: e.target.value })}
+                        placeholder={editingItem.repoUrl == null ? 'Private, no link' : 'https://github.com/...'}
+                        className="w-full px-3 py-2 bg-[#FAF9F6] border border-border rounded-xl text-brand-dark focus:bg-white focus:border-brand-dark transition disabled:opacity-60"
                       />
+                      <label className="mt-2 flex items-center gap-2 text-brand-dark">
+                        <input
+                          type="checkbox"
+                          checked={editingItem.repoUrl == null}
+                          onChange={(e) => setEditingItem({ ...editingItem, repoUrl: e.target.checked ? null : '' })}
+                          className="w-4 h-4 accent-[#111]"
+                        />
+                        Private repository
+                      </label>
+                      {editingItem.repoUrl == null && (
+                        <input
+                          type="text"
+                          maxLength={160}
+                          aria-label="Reason the code is private"
+                          placeholder="Reason (optional), e.g. Client NDA"
+                          value={editingItem.story.privateReason}
+                          onChange={(e) => updateStory({ privateReason: e.target.value })}
+                          className="mt-2 w-full px-3 py-2 bg-[#FAF9F6] border border-border rounded-xl text-brand-dark focus:bg-white focus:border-brand-dark transition"
+                        />
+                      )}
                     </div>
                     <div>
                       <label className="block text-brand-dark font-semibold mb-1">Live Demo URL</label>
@@ -412,7 +453,7 @@ export function EntityTableClient({
                   </label>
 
                   <ImagesField
-                    label="Project Image"
+                    label="Cover (shown on the card, or the main screen when empty)"
                     max={1}
                     images={editingItem.architectureImageUrl ? [editingItem.architectureImageUrl] : []}
                     onChange={(urls) => setEditingItem((item: any) => ({ ...item, architectureImageUrl: urls[0] ?? null }))}
@@ -425,8 +466,23 @@ export function EntityTableClient({
                     onChange={(ids) => setEditingItem({ ...editingItem, skillIds: ids })}
                   />
 
+                  <ProjectStoryFields story={editingItem.story} onChange={updateStory} />
+
+                  <p className="pt-4 border-t border-border text-sm font-display font-bold text-brand-dark">
+                    How It Works
+                    <span className="block text-xs font-sans font-normal text-brand-muted">
+                      For technical readers. The skills above are listed here too.
+                    </span>
+                  </p>
+                  <StoryImagesField
+                    label="Architecture Diagram"
+                    hint="How the parts connect. Any shape, shown whole."
+                    max={1}
+                    images={editingItem.story.architecture}
+                    onChange={(architecture) => updateStory({ architecture })}
+                  />
                   <MarkdownField
-                    label="Deep-Dive Markdown Case Study"
+                    label="Technical Details (Markdown)"
                     value={editingItem.deepDiveMarkdown}
                     onChange={(deepDiveMarkdown) => setEditingItem({ ...editingItem, deepDiveMarkdown })}
                   />

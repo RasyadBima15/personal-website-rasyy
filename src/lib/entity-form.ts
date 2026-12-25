@@ -1,4 +1,5 @@
 import type { ZodTypeAny } from 'zod';
+import { readStory } from './project-story';
 import * as schemas from './validations';
 
 const ENTITY_SCHEMAS: Record<string, ZodTypeAny> = {
@@ -32,6 +33,8 @@ export function newEntityItem(displayOrder: number) {
     isCurrent: false,
     isFeatured: false,
     completionDate: null,
+    repoUrl: null,
+    demoUrl: null,
     experienceId: null,
     tagline: '',
     deepDiveMarkdown: '### Project Overview\n\nDetail the architecture and production metrics here.',
@@ -47,6 +50,7 @@ export function newEntityItem(displayOrder: number) {
     displayOrder,
     isPublished: true,
     architectureImageUrl: null,
+    story: readStory({}),
     certificateImageUrl: null,
     imageUrls: [] as string[],
   };
@@ -61,7 +65,8 @@ export function entityProblems(entitySlug: string, item: any, others: any[] = []
   const problems = result.success
     ? []
     : result.error.issues.map((issue) => {
-        const field = String(issue.path[0] ?? 'form').replace(/([A-Z])/g, ' $1').toLowerCase();
+        // Story fields are nested, so name the field itself
+        const field = String((issue.path[0] === 'story' ? issue.path[1] : issue.path[0]) ?? 'form').replace(/([A-Z])/g, ' $1').toLowerCase();
         return `${field.charAt(0).toUpperCase()}${field.slice(1)}: ${issue.message}`;
       });
 

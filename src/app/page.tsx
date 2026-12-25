@@ -5,6 +5,8 @@ import { eq, asc, getTableColumns } from 'drizzle-orm';
 import { ImageGallery } from '@/components/public/image-gallery';
 import { Hero } from '@/components/public/hero';
 import { getContact, getExpertise, getStats } from '@/lib/content';
+import { readStory } from '@/lib/project-story';
+import { selectProjects } from '@/lib/projects';
 import { RevealOnScroll } from '@/components/public/reveal-on-scroll';
 import { SemanticSearch } from '@/components/public/semantic-search';
 import { SkillFilter } from '@/components/public/skill-filter';
@@ -65,7 +67,7 @@ export default async function HomePage() {
       settingsData,
     ] = await Promise.all([
       db.select().from(schema.nicheSkills).where(eq(schema.nicheSkills.isPublished, true)).orderBy(asc(schema.nicheSkills.displayOrder)),
-      db.select().from(schema.projects).where(eq(schema.projects.isPublished, true)).orderBy(asc(schema.projects.displayOrder)),
+      selectProjects(eq(schema.projects.isPublished, true)),
       getPublishedWithImages(schema.workExperiences),
       db.select().from(schema.certifications).where(eq(schema.certifications.isPublished, true)).orderBy(asc(schema.certifications.displayOrder)),
       db.select().from(schema.education).where(eq(schema.education.isPublished, true)).orderBy(asc(schema.education.displayOrder)),
@@ -95,8 +97,10 @@ export default async function HomePage() {
   }
 
   // Map Many-to-Many Relational Bindings
-  const projects = projectsRaw.map((p) => ({
+  const projects = projectsRaw.map(({ story, ...p }) => ({
     ...p,
+    // Without a cover, the card shows the main screen
+    architectureImageUrl: p.architectureImageUrl ?? readStory(story).mainScreen[0]?.url ?? null,
     skillIds: projSkillsJunction.filter((j) => j.projectId === p.id).map((j) => j.skillId),
   }));
 

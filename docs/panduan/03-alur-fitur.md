@@ -24,7 +24,7 @@ Urutan isi: hero, kartu statistik, Expertise, Projects, Experience, Certificatio
 | `/admin/settings` | saklar AI Matcher, link CV (PDF), GitHub, LinkedIn. Link wajib `https`, kosong berarti disembunyikan. Juga email, serta judul dan deskripsi situs untuk tab browser, Google, dan pratinjau link |
 | `/admin/[entity]` | proyek, pengalaman, skill, sertifikasi, dan data lain |
 
-Gambar di form `/admin/[entity]`: proyek dan sertifikasi 1 gambar; pengalaman, penghargaan, dan organisasi sampai 5 gambar (bisa digeser urutannya dan dihapus). Di halaman publik tampil sebagai thumbnail yang bisa diperbesar (`image-gallery.tsx`).
+Gambar di form `/admin/[entity]`: sertifikasi 1 gambar; proyek punya tempat sendiri untuk tiap jenis gambar (lihat Detail proyek); pengalaman, penghargaan, dan organisasi sampai 5 gambar (bisa digeser urutannya dan dihapus). Di halaman publik tampil sebagai thumbnail yang bisa diperbesar (`image-gallery.tsx`).
 
 Urutan semua jenis data diatur dengan tombol panah di tabel `/admin/[entity]`, dan sama dengan urutan di halaman publik. Khusus sertifikasi, yang bergambar selalu tampil lebih dulu, jadi panah hanya menukar urutan sesama kelompok (`lib/certifications.ts`).
 
@@ -33,7 +33,17 @@ Centang **Published** dilepas berarti draft: data tersimpan tetapi tidak tampil 
 Expertise, Statistics, serta email dan teks SEO disimpan di tabel `site_content`. Sebelum pernah disimpan, yang tampil isi bawaan di `lib/expertise.ts`, `lib/stats.ts`, dan `lib/contact.ts`.
 
 ## Detail proyek (`/projects/[slug]`)
-`generateStaticParams` membuat daftar halaman saat build. Markdown dibersihkan dengan `rehype-sanitize` sebelum ditampilkan.
+`generateStaticParams` membuat daftar halaman saat build. Markdown dibersihkan dengan `rehype-sanitize` sebelum ditampilkan. Tabel Markdown belum didukung, jadi pakai daftar.
+
+Urutan halaman: ringkasan dan fakta singkat, The Problem, What I Built, Impact, How It Works, What I Learned. Bagian yang kosong tidak ditampilkan. Bagian awal ditulis untuk pembaca umum, dan tombol "Jump to technical details" langsung menuju How It Works.
+
+**Gambar** (`story-collage.tsx`): di layar lebar, cerita ada di kiri dan gambar di kanan, tetap terlihat saat teks digulir. Di layar kecil urutannya gambar utama, teks, lalu gambar lain.
+- Main Screen tampil paling besar. Kalau kosong, dipakai Cover.
+- Key Features tampil berpasangan dan dipotong. Bagian yang terlihat dipilih di admin dengan ikon crop. Gambar tanpa pasangan tampil utuh.
+- Result dan Architecture Diagram selalu tampil utuh.
+- Kartu di halaman utama memakai Cover, atau Main Screen kalau Cover kosong.
+
+Sebelum `db:push` menambah kolom `story`, halaman publik tetap berjalan tanpa cerita (`lib/projects.ts`).
 
 ## Login admin
 1. `middleware.ts` menjaga `/admin/*`. Belum login akan diarahkan ke `/admin/login`.
@@ -58,6 +68,8 @@ sequenceDiagram
 Setiap jenis konten punya pasangan `save...Action` dan `delete...Action` di `actions/entities.ts`. Urutan disimpan lewat `reorderEntitiesAction`.
 
 Sebelum dikirim, form diperiksa dulu di browser (`lib/entity-form.ts`) dengan skema Zod yang sama. Alasannya, versi produksi Next.js menyembunyikan isi pesan error dari Server Action. Server tetap memeriksa ulang.
+
+Kalau data sudah berubah sejak form dibuka, misalnya di tab lain, admin menolak menyimpan dan meminta halaman dimuat ulang (`isEntityCurrentAction`).
 
 Konfirmasi hapus dan peringatan perubahan yang belum disimpan memakai `useConfirm` (`components/admin/confirm-dialog.tsx`). Peringatan saat menutup tab memakai kotak bawaan browser, yang tidak bisa diubah tampilannya.
 

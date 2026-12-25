@@ -4,11 +4,29 @@ import { useState } from 'react';
 import { MAX_UPLOAD_BYTES, MAX_UPLOAD_MB } from '@/lib/media';
 import { UploadCloud, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
 
+type ImageSize = { width: number; height: number };
+
+// Undefined when the browser cannot tell, as with an SVG without dimensions
+async function measureImage(file: File): Promise<ImageSize | undefined> {
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const image = new window.Image();
+    image.src = objectUrl;
+    await image.decode();
+    const { naturalWidth: width, naturalHeight: height } = image;
+    return width && height ? { width, height } : undefined;
+  } catch {
+    return undefined;
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
+}
+
 export function FileUploader({
   onUploadSuccess,
   currentUrl,
 }: {
-  onUploadSuccess: (url: string) => void;
+  onUploadSuccess: (url: string, size?: ImageSize) => void;
   currentUrl?: string | null;
 }) {
   const [isUploading, setIsUploading] = useState(false);
@@ -60,7 +78,7 @@ export function FileUploader({
         throw new Error('Failed to stream binary file to Cloudflare R2.');
       }
 
-      onUploadSuccess(publicUrl);
+      onUploadSuccess(publicUrl, await measureImage(file));
     } catch (err: any) {
       console.error('File upload failed:', err);
       setError(err.message || 'Upload error');

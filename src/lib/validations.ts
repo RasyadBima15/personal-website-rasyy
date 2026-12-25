@@ -1,7 +1,5 @@
 import { z } from 'zod';
-
-// Uploaded images are stored as site-relative /api/media/ paths
-const imageUrlSchema = z.union([z.string().url(), z.string().startsWith('/api/media/')]);
+import { imageUrlSchema, projectStorySchema } from './project-story';
 
 export const nicheSkillSchema = z.object({
   id: z.string().uuid().optional(),
@@ -37,6 +35,7 @@ export const projectSchema = z.object({
   tagline: z.string().min(10).max(300),
   deepDiveMarkdown: z.string().min(20),
   architectureImageUrl: imageUrlSchema.nullable().optional(),
+  story: projectStorySchema.optional(),
   repoUrl: z.string().url().nullable().optional(),
   demoUrl: z.string().url().nullable().optional(),
   isFeatured: z.boolean().default(false),

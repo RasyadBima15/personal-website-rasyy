@@ -3,6 +3,8 @@ import * as schema from '@/db/schema';
 import { notFound } from 'next/navigation';
 import { ENTITY_CONFIGS } from '@/config/entities';
 import { sortCertifications } from '@/lib/certifications';
+import { readStory } from '@/lib/project-story';
+import { selectProjects } from '@/lib/projects';
 import { EntityTableClient } from './entity-table-client';
 
 export const dynamic = 'force-dynamic';
@@ -19,11 +21,12 @@ export default async function AdminEntityPage({ params }: { params: { entity: st
   let items: any[] = [];
 
   if (params.entity === 'projects') {
-    const rawProjs = await db.select().from(schema.projects);
+    const rawProjs = await selectProjects();
     const junctions = await db.select().from(schema.projectSkills);
     const expJunctions = await db.select().from(schema.projectExperiences);
     items = rawProjs.map((p) => ({
       ...p,
+      story: readStory(p.story),
       skillIds: junctions.filter((j) => j.projectId === p.id).map((j) => j.skillId),
       experienceId: expJunctions.find((j) => j.projectId === p.id)?.experienceId || null,
     }));

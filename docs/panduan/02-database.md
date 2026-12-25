@@ -40,9 +40,10 @@ Studi kasus proyek. Tampil di seksi Projects dan halaman `/projects/[slug]`.
 | `title` | varchar(200) | wajib |  | Judul proyek |
 | `slug` | varchar(200) | wajib, unik |  | Bagian URL halaman detail |
 | `tagline` | varchar(300) | wajib |  | Ringkasan satu kalimat |
-| `deep_dive_markdown` | text | wajib |  | Isi studi kasus dalam Markdown |
-| `architecture_image_url` | varchar(500) | opsional |  | Gambar arsitektur (`/api/media/...`) |
-| `repo_url` | varchar(500) | opsional |  | Link repositori |
+| `deep_dive_markdown` | text | wajib |  | Bagian "How It Works" dalam Markdown |
+| `architecture_image_url` | varchar(500) | opsional |  | Gambar **Cover** (`/api/media/...`). Namanya peninggalan versi lama; diagram arsitektur ada di `story.architecture` |
+| `story` | jsonb | wajib | `{}` | Cerita proyek, lihat bentuknya di bawah tabel |
+| `repo_url` | varchar(500) | opsional |  | Link repositori. Kosong berarti privat, tampil sebagai "Private code" |
 | `demo_url` | varchar(500) | opsional |  | Link demo |
 | `embedding` | jsonb (array angka) | opsional |  | Vektor 384 dimensi untuk AI Matcher, dibuat otomatis saat disimpan |
 | `is_featured` | boolean | wajib | `false` | Penanda proyek unggulan di halaman detail |
@@ -51,6 +52,20 @@ Studi kasus proyek. Tampil di seksi Projects dan halaman `/projects/[slug]`.
 | `is_published` | boolean | wajib | `true` | Tampil di halaman publik atau tidak |
 | `created_at` | timestamp | wajib | `now()` | Waktu dibuat |
 | `updated_at` | timestamp | wajib | `now()` | Waktu terakhir diubah (diisi oleh Server Action) |
+
+Isi `story` (diatur di `lib/project-story.ts`, semuanya opsional):
+
+| Isian | Batas | Fungsi |
+|---|---|---|
+| `role`, `team` | 100 karakter | Fakta singkat |
+| `year` | 20 karakter | Tahun. Kalau kosong, dipakai tahun dari `completion_date` |
+| `privateReason` | 160 karakter | Alasan kode privat |
+| `problem`, `solution` | 1.500 karakter | "The Problem" dan "What I Built" |
+| `impact`, `learned` | 8 poin, 300 karakter per poin | "Impact" dan "What I Learned" |
+| `mainScreen`, `result`, `architecture` | 1 gambar | Gambar utama, bukti hasil, diagram |
+| `features` | 3 gambar | Gambar fitur |
+
+Tiap gambar berisi `url`, `caption` (160 karakter), `width`, `height`, dan `focus` (`x` dan `y` dalam persen, bagian yang tetap terlihat saat dipotong).
 
 ### `work_experiences`
 Riwayat kerja. Tampil di seksi Experience.

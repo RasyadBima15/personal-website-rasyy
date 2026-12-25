@@ -17,6 +17,7 @@ import {
   organizationSchema,
 } from '@/lib/validations';
 import { generateDeterministicEmbedding } from '@/lib/embeddings';
+import { projectImageUrls } from '@/lib/project-story';
 import { deleteR2Asset } from '@/lib/r2';
 
 // -----------------------------------------------------------------------------
@@ -29,19 +30,22 @@ export async function saveProjectAction(data: unknown) {
     let projectId = val.id;
 
     if (val.id) {
-      // If replacing image, delete old image from Cloudflare R2
+      // Delete the images that were replaced or removed from this project
       const [existing] = await db
-        .select({ architectureImageUrl: schema.projects.architectureImageUrl })
+        .select({ architectureImageUrl: schema.projects.architectureImageUrl, story: schema.projects.story })
         .from(schema.projects)
         .where(eq(schema.projects.id, val.id))
         .limit(1);
 
-      if (
-        existing?.architectureImageUrl &&
-        val.architectureImageUrl !== undefined &&
-        existing.architectureImageUrl !== val.architectureImageUrl
-      ) {
-        await deleteR2Asset(existing.architectureImageUrl);
+      if (existing) {
+        const kept = projectImageUrls({
+          // A field that was not sent stays as it is
+          architectureImageUrl: val.architectureImageUrl === undefined ? existing.architectureImageUrl : val.architectureImageUrl,
+          story: val.story ?? existing.story,
+        });
+        for (const url of projectImageUrls(existing)) {
+          if (!kept.includes(url)) await deleteR2Asset(url);
+        }
       }
 
       // Update
@@ -53,6 +57,7 @@ export async function saveProjectAction(data: unknown) {
           tagline: val.tagline,
           deepDiveMarkdown: val.deepDiveMarkdown,
           architectureImageUrl: val.architectureImageUrl,
+          story: val.story,
           repoUrl: val.repoUrl,
           demoUrl: val.demoUrl,
           embedding,
@@ -75,6 +80,7 @@ export async function saveProjectAction(data: unknown) {
           tagline: val.tagline,
           deepDiveMarkdown: val.deepDiveMarkdown,
           architectureImageUrl: val.architectureImageUrl,
+          story: val.story,
           repoUrl: val.repoUrl,
           demoUrl: val.demoUrl,
           embedding,
@@ -118,16 +124,12 @@ export async function saveProjectAction(data: unknown) {
 
 export async function deleteProjectAction(id: string) {
   return authenticatedAction(projectSchema.pick({ id: true }), { id }, async (val) => {
-    // Delete attached image from Cloudflare R2 if present
     const [existing] = await db
-      .select({ architectureImageUrl: schema.projects.architectureImageUrl })
+      .select({ architectureImageUrl: schema.projects.architectureImageUrl, story: schema.projects.story })
       .from(schema.projects)
       .where(eq(schema.projects.id, val.id!))
       .limit(1);
-
-    if (existing?.architectureImageUrl) {
-      await deleteR2Asset(existing.architectureImageUrl);
-    }
+    for (const url of existing ? projectImageUrls(existing) : []) await deleteR2Asset(url);
 
     await db.delete(schema.projects).where(eq(schema.projects.id, val.id!));
     revalidateTag('portfolio');
@@ -645,7 +647,7 @@ export async function deleteOrganizationAction(id: string) {
 }
 
 // -----------------------------------------------------------------------------
-// 9. Display Order
+// 9. Display Order and Conflict Check
 // -----------------------------------------------------------------------------
 const ENTITY_TABLES = {
   projects: schema.projects,
@@ -674,5 +676,17 @@ export async function reorderEntitiesAction(entity: string, ids: string[]) {
     revalidatePath('/');
     revalidatePath(`/admin/${val.entity}`);
     return { success: true };
+  });
+}
+
+/** False when the entry was saved or deleted elsewhere after a form was opened. */
+export async function isEntityCurrentAction(entity: string, id: string, updatedAt: string) {
+  const schemaForCheck = z.object({ entity: reorderSchema.shape.entity, id: z.string().uuid(), updatedAt: z.string().datetime() });
+  const input = { entity, id, updatedAt } as z.infer<typeof schemaForCheck>;
+  return authenticatedAction(schemaForCheck, input, async (val) => {
+    // Every table here has the same id and updated_at columns
+    const table = ENTITY_TABLES[val.entity] as typeof schema.projects;
+    const [row] = await db.select({ updatedAt: table.updatedAt }).from(table).where(eq(table.id, val.id)).limit(1);
+    return row?.updatedAt.getTime() === new Date(val.updatedAt).getTime();
   });
 }

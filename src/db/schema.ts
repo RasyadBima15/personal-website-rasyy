@@ -1,3 +1,4 @@
+import type { ProjectStory } from '../lib/project-story';
 import {
   pgTable,
   uuid,
@@ -57,7 +58,8 @@ export const projects = pgTable('projects', {
   slug: varchar('slug', { length: 200 }).notNull().unique(),
   tagline: varchar('tagline', { length: 300 }).notNull(),
   deepDiveMarkdown: text('deep_dive_markdown').notNull(),
-  architectureImageUrl: varchar('architecture_image_url', { length: 500 }),
+  architectureImageUrl: varchar('architecture_image_url', { length: 500 }), // The cover. The diagram is in story.architecture
+  story: jsonb('story').$type<Partial<ProjectStory>>().default({}).notNull(),
   repoUrl: varchar('repo_url', { length: 500 }),
   demoUrl: varchar('demo_url', { length: 500 }),
   embedding: jsonb('embedding').$type<number[]>(), // 384-dimensional dense vector representation

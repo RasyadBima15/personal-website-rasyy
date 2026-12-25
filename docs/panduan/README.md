@@ -1,6 +1,6 @@
 # Panduan Teknis Website Portofolio
 
-Catatan supaya cepat ingat lagi cara kerja proyek ini. Disusun dari kode dan diperbarui 24 Desember 2026. Halaman publik sudah dicek di browser lokal. Form admin dicoba dengan data contoh. Simpan, hapus, urutkan, dan upload lewat admin belum diuji menyeluruh.
+Catatan supaya cepat ingat lagi cara kerja proyek ini. Disusun dari kode dan diperbarui 25 Desember 2026. Halaman publik sudah dicek di browser lokal. Menyimpan proyek dan mengunggah gambarnya lewat admin sudah berjalan. Hapus, urutkan, dan form lainnya belum diuji menyeluruh.
 
 Baca berurutan:
 

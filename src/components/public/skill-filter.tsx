@@ -1,13 +1,12 @@
 'use client';
 
 import { useState } from 'react';
+import { ProjectCover } from '@/components/public/project-cover';
 import { ImageGallery } from '@/components/public/image-gallery';
-import { toMediaUrl } from '@/lib/media';
 import { WorkSearchInput } from '@/components/public/work-search-input';
 import type { Expertise } from '@/lib/expertise';
 import Link from 'next/link';
-import Image from 'next/image';
-import { ArrowUpRight, Github, ExternalLink, Calendar, Building2, Award, Sparkles } from 'lucide-react';
+import { ArrowUpRight, Github, ExternalLink, Lock, Calendar, Building2, Award, Sparkles } from 'lucide-react';
 
 interface Skill {
   id: string;
@@ -203,15 +202,10 @@ export function SkillFilter({
               {/* Project Image */}
               <div className="relative aspect-[16/10] w-full bg-surface-elevated overflow-hidden">
                 {project.architectureImageUrl ? (
-                  <Image
-                    src={toMediaUrl(project.architectureImageUrl)}
-                    alt={project.title}
-                    fill
-                    className="object-cover group-hover:scale-105 transition duration-500"
-                  />
+                  <ProjectCover url={project.architectureImageUrl} alt={project.title} />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center font-mono text-xs text-brand-muted">
-                    Technical Architectural Diagram
+                    No image yet
                   </div>
                 )}
                 <div className="absolute top-4 left-4">
@@ -234,7 +228,7 @@ export function SkillFilter({
 
                 <div className="pt-4 border-t border-border flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    {project.repoUrl && (
+                    {project.repoUrl ? (
                       <a
                         href={project.repoUrl}
                         target="_blank"
@@ -243,6 +237,10 @@ export function SkillFilter({
                       >
                         <Github className="w-3.5 h-3.5" /> Code
                       </a>
+                    ) : (
+                      <span className="text-xs text-brand-muted flex items-center gap-1">
+                        <Lock className="w-3.5 h-3.5" /> Private code
+                      </span>
                     )}
                     {project.demoUrl && (
                       <a
