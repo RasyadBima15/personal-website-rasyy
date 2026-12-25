@@ -47,7 +47,17 @@ Bagian `overrides` di `package.json` memaksa versi aman untuk dua paket bawaan `
 Gambar dari luar hanya diizinkan dari `images.unsplash.com` (`remotePatterns` di `next.config.mjs`). Gambar hasil upload tidak terpengaruh.
 
 ## MCP untuk Claude Desktop (opsional)
-Buka `%AppData%\Claude\claude_desktop_config.json`, tambahkan `portfolio-admin` ke `mcpServers`, lalu tutup Claude Desktop sepenuhnya dan buka lagi. Sesuaikan alamat foldernya:
+1. Tutup Claude Desktop sepenuhnya: klik kanan ikonnya di dekat jam, lalu **Quit**. Menutup jendelanya saja tidak cukup.
+2. Jalankan `node mcp/connect.mjs` di folder proyek. Skrip ini mencari file setelan Claude, membuat cadangan di folder yang sama, lalu menambahkan `portfolio-admin`. Setelan lain tidak berubah.
+3. Buka lagi Claude Desktop.
+
+Jalankan skrip ini lagi kalau folder proyek dipindah. MCP hanya bekerja selama komputer menyala dan Claude Desktop terbuka.
+
+Kalau mau mengisi sendiri, file setelannya ada di salah satu tempat ini:
+- `%AppData%\Claude\claude_desktop_config.json`
+- `%LocalAppData%\Packages\Claude_...\LocalCache\Roaming\Claude\claude_desktop_config.json` (versi paket Windows)
+
+Tambahkan bagian ini dan sesuaikan alamat foldernya:
 ```json
 {
   "mcpServers": {

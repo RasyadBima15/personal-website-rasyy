@@ -57,6 +57,7 @@ export function ProfileEditorClient({ initialData }: { initialData: ProfileData 
                 src={toMediaUrl(profile.profileImageUrl)}
                 alt="Profile Preview"
                 fill
+                sizes="192px"
                 className="object-cover object-top"
               />
             ) : (

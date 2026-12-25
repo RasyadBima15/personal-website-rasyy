@@ -48,7 +48,7 @@ src/
   config/entities.ts   daftar jenis konten di admin
   proxy.ts             penjaga rute /admin (nama lama di Next.js: middleware)
 drizzle/               file migrasi SQL (tidak masuk Git)
-mcp/                   server MCP: server.ts (alat), changes.ts (perubahan sebagian)
+mcp/                   server MCP: server.ts (alat), changes.ts (perubahan sebagian), connect.mjs (pasang ke Claude Desktop)
 tests/unit/            tes auth, perubahan MCP, embeddings, validasi, form admin, cerita proyek, gambar tidak terpakai
 ```
 

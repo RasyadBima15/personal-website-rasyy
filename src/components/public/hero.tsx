@@ -61,6 +61,8 @@ export function Hero({
                   src={toMediaUrl(profileImageUrl)}
                   alt={resolvedName}
                   fill
+                  // Matches the frame widths above
+                  sizes="(min-width: 1280px) 360px, (min-width: 1024px) 320px, (min-width: 768px) 256px, (min-width: 640px) 288px, 240px"
                   priority
                   className="object-cover object-top contrast-105 transition hover:scale-102 duration-500"
                 />
