@@ -4,8 +4,8 @@ import { r2Client } from '@/lib/r2';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET(_req: Request, { params }: { params: { key: string[] } }) {
-  const key = params.key.join('/');
+export async function GET(_req: Request, { params }: { params: Promise<{ key: string[] }> }) {
+  const key = (await params).key.join('/');
 
   // Only uploaded assets are public
   if (!key.startsWith('uploads/') || key.includes('..')) {

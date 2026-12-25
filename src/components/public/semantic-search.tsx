@@ -81,6 +81,8 @@ export function SemanticSearch({ projects }: { projects: ProjectVector[] }) {
     textareaRef.current?.focus();
   };
 
+  // Text typed before the page finished loading is only in the textarea, not in the state
+  // eslint-disable-next-line react-hooks/refs
   const hasInput = Boolean(jobDescription.trim() || textareaRef.current?.value.trim());
 
   return (

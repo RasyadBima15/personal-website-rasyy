@@ -135,8 +135,8 @@ async function main() {
       inputSchema: {
         type: typeSchema,
         id: z.string().uuid().optional().describe('Leave out to create a new entry, and for site settings'),
-        changes: z.record(z.any()).default({}).describe('Field names and new values'),
-        captions: z.record(z.string()).default({}).describe('Projects only: image address and its new caption'),
+        changes: z.record(z.string(), z.any()).default({}).describe('Field names and new values'),
+        captions: z.record(z.string(), z.string()).default({}).describe('Projects only: image address and its new caption'),
         updatedAt: z.string().nullable().optional().describe('The updatedAt from the preview, needed with confirm'),
         confirm: z.boolean().default(false).describe('True only after the user approved the preview'),
       },

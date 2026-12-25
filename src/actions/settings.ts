@@ -1,6 +1,6 @@
 'use server';
 
-import { revalidatePath, revalidateTag } from 'next/cache';
+import { revalidatePath } from 'next/cache';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { db } from '@/db';
@@ -23,8 +23,6 @@ export async function saveSiteSettingsAction(data: z.infer<typeof profileSchema>
     if (existing?.profileImageUrl && validated.profileImageUrl && existing.profileImageUrl !== validated.profileImageUrl) {
       await deleteR2Asset(existing.profileImageUrl);
     }
-
-    revalidateTag('portfolio');
     // The name is also in the navbar and footer
     revalidatePath('/', 'layout');
     revalidatePath('/admin/profile');

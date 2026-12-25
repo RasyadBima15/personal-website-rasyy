@@ -72,6 +72,7 @@ export function WorkSearchInput({
           ref={inputRef}
           id="work-search"
           type="text"
+          role="combobox"
           value={value}
           onChange={(e) => {
             onChange(e.target.value);

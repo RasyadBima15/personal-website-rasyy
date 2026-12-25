@@ -6,7 +6,7 @@
 3. `src/app/page.tsx`: data dibaca lalu ditampilkan
 4. `src/components/public/`: interaksi di browser
 5. `src/lib/validations.ts` dan `src/actions/entities.ts`: data ditulis
-6. `src/lib/auth.ts`, `auth.config.ts`, `middleware.ts`: keamanan
+6. `src/lib/auth.ts`, `auth.config.ts`, `proxy.ts`: keamanan
 7. `src/lib/r2.ts` dan `components/admin/file-uploader.tsx`: upload
 8. `src/lib/embeddings.ts`: pencocokan
 
@@ -20,7 +20,7 @@
 
 ## Cek pemahaman
 Coba jawab tanpa membuka dokumen:
-- Kenapa middleware saja tidak cukup untuk melindungi Server Action?
+- Kenapa `proxy.ts` saja tidak cukup untuk melindungi Server Action?
 - Kenapa file di-upload langsung ke R2?
 - Apa beda pencocokan hash kata dengan embedding dari model?
 - Apa yang terjadi pada relasi kalau sebuah skill dihapus?

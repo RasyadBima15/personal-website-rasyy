@@ -9,7 +9,8 @@ import { EntityTableClient } from './entity-table-client';
 
 export const dynamic = 'force-dynamic';
 
-export default async function AdminEntityPage({ params }: { params: { entity: string } }) {
+export default async function AdminEntityPage(props: { params: Promise<{ entity: string }> }) {
+  const params = await props.params;
   const config = ENTITY_CONFIGS[params.entity];
   if (!config) {
     notFound();

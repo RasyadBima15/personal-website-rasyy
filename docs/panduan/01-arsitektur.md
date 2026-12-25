@@ -6,7 +6,7 @@ Website portofolio dengan CMS sendiri. Pengunjung membaca konten, admin (hanya A
 ## Teknologi
 | Bagian | Pilihan | Peran |
 |---|---|---|
-| Framework | Next.js 14 (App Router), React 18 | halaman dan server dalam satu aplikasi |
+| Framework | Next.js 16 (App Router), React 19 | halaman dan server dalam satu aplikasi |
 | Bahasa | TypeScript | tipe data aman |
 | Styling | Tailwind CSS | gaya warm editorial |
 | Database | PostgreSQL (Neon) | semua konten |
@@ -23,7 +23,7 @@ flowchart LR
   P -->|baca, cache 1 jam| DB[(Neon Postgres)]
   P -->|gambar lewat /api/media| G[Route media]
   G --> R2
-  A[Admin] --> M[Middleware /admin]
+  A[Admin] --> M[Proxy /admin]
   M --> C[Halaman admin]
   C -->|Server Actions| DB
   C -->|minta URL upload| S[API sign-upload]
@@ -46,7 +46,7 @@ src/
   lib/                 auth, r2, media, content, expertise, stats, features, embeddings, validations, certifications,
                        contact, entity-form, system-status, unused-files, project-story, projects, entity-store dan site-store (baca tulis data, dipakai admin dan MCP)
   config/entities.ts   daftar jenis konten di admin
-  middleware.ts        penjaga rute /admin
+  proxy.ts             penjaga rute /admin (nama lama di Next.js: middleware)
 drizzle/               file migrasi SQL (tidak masuk Git)
 mcp/                   server MCP: server.ts (alat), changes.ts (perubahan sebagian)
 tests/unit/            tes auth, perubahan MCP, embeddings, validasi, form admin, cerita proyek, gambar tidak terpakai

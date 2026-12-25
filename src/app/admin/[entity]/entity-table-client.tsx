@@ -43,6 +43,8 @@ export function EntityTableClient({
   const [problems, setProblems] = useState<string[]>([]);
   // The form as it was when opened, to tell whether anything has changed
   const openedAs = useRef('');
+  // A ref, so that saving can clear it before the page reloads; every change to it comes with a state update
+  // eslint-disable-next-line react-hooks/refs
   const isDirty = isModalOpen && JSON.stringify(editingItem) !== openedAs.current;
 
   useEffect(() => {

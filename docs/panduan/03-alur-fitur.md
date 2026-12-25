@@ -46,7 +46,7 @@ Urutan halaman: ringkasan dan fakta singkat, The Problem, What I Built, Impact, 
 Sebelum `db:push` menambah kolom `story`, halaman publik tetap berjalan tanpa cerita (`lib/projects.ts`).
 
 ## Login admin
-1. `middleware.ts` menjaga `/admin/*`. Belum login akan diarahkan ke `/admin/login`.
+1. `proxy.ts` menjaga `/admin/*`. Belum login akan diarahkan ke `/admin/login`.
 2. GitHub OAuth. Callback `signIn` di `lib/auth.ts` hanya menerima username, ID, atau email yang cocok dengan `ADMIN_GITHUB_ID` / `ADMIN_EMAIL`.
 3. Setiap Server Action memeriksa lagi lewat `authenticatedAction`. Ini penting karena Server Action bisa dipanggil langsung tanpa lewat halaman.
 

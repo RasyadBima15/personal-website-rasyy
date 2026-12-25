@@ -28,7 +28,7 @@ Website portofolio pribadi Rasyad Bimasatya, lengkap dengan CMS sendiri untuk me
 
 | Bagian | Pilihan |
 |---|---|
-| Framework | Next.js 14 (App Router), React 18, TypeScript |
+| Framework | Next.js 16 (App Router), React 19, TypeScript |
 | Tampilan | Tailwind CSS |
 | Database | PostgreSQL (Neon), Drizzle ORM |
 | Autentikasi | Auth.js v5 dengan GitHub OAuth |
@@ -37,7 +37,7 @@ Website portofolio pribadi Rasyad Bimasatya, lengkap dengan CMS sendiri untuk me
 
 ## Menjalankan di lokal
 
-Butuh Node.js 20, database PostgreSQL, GitHub OAuth App, dan bucket Cloudflare R2.
+Butuh Node.js 22.12 ke atas, database PostgreSQL, GitHub OAuth App, dan bucket Cloudflare R2.
 
 ```bash
 git clone https://github.com/RasyadBima15/personal-website-rasyy.git

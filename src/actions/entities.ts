@@ -1,6 +1,6 @@
 'use server';
 
-import { revalidatePath, revalidateTag } from 'next/cache';
+import { revalidatePath } from 'next/cache';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { db } from '@/db';
@@ -12,7 +12,6 @@ const typeSchema = z.enum(ENTITY_TYPES);
 const idSchema = z.string().uuid();
 
 function refreshPages(type: EntityType) {
-  revalidateTag('portfolio');
   revalidatePath('/');
   revalidatePath('/projects/[slug]', 'page');
   revalidatePath(`/admin/${type}`);

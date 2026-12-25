@@ -1,6 +1,8 @@
 # 4. Setup dan Operasional
 
 ## Menjalankan di lokal (PowerShell)
+Butuh Node.js 22.12 ke atas (cek dengan `node -v`).
+
 ```powershell
 npm.cmd install
 Copy-Item .env.example .env   # hanya kalau .env belum ada
@@ -37,8 +39,15 @@ Callback OAuth lokal: `http://localhost:3000/api/auth/callback/github`
 
 Jangan menjalankan `build` saat `dev` masih aktif. Pernah membuat tombol tidak bisa diklik karena folder `.next` tertimpa. Solusinya: hentikan server, hapus `.next`, jalankan lagi.
 
+## Memperbarui paket
+Cek dengan `npm.cmd audit`. `npm.cmd audit fix` aman dijalankan. Jangan pakai `npm.cmd audit fix --force`: perintah itu bisa menurunkan atau menaikkan versi besar dan merusak website.
+
+Bagian `overrides` di `package.json` memaksa versi aman untuk dua paket bawaan `drizzle-kit` dan `@tailwindcss/typography`. Bagian itu bisa dihapus kalau versi baru keduanya sudah tidak membawa paket lama.
+
+Gambar dari luar hanya diizinkan dari `images.unsplash.com` (`remotePatterns` di `next.config.mjs`). Gambar hasil upload tidak terpengaruh.
+
 ## MCP untuk Claude Desktop (opsional)
-Butuh Node.js 20.12 ke atas. Buka `%AppData%\Claude\claude_desktop_config.json`, tambahkan `portfolio-admin` ke `mcpServers`, lalu tutup Claude Desktop sepenuhnya dan buka lagi. Sesuaikan alamat foldernya:
+Buka `%AppData%\Claude\claude_desktop_config.json`, tambahkan `portfolio-admin` ke `mcpServers`, lalu tutup Claude Desktop sepenuhnya dan buka lagi. Sesuaikan alamat foldernya:
 ```json
 {
   "mcpServers": {

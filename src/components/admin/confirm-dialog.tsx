@@ -15,7 +15,7 @@ interface ConfirmOptions {
  */
 export function useConfirm() {
   const ref = useRef<HTMLDialogElement>(null);
-  const resolver = useRef<(confirmed: boolean) => void>();
+  const resolver = useRef<((confirmed: boolean) => void) | null>(null);
   const [options, setOptions] = useState<ConfirmOptions | null>(null);
 
   const confirm = useCallback((next: ConfirmOptions) => {

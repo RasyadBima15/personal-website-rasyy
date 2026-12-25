@@ -36,7 +36,7 @@ export function SettingsClient({
     const checked = contactSchema.safeParse(contact);
     if (!checked.success) {
       const issue = checked.error.issues[0];
-      const nested = 'unionErrors' in issue ? issue.unionErrors.at(-1)?.issues[0] : undefined;
+      const nested = issue.code === 'invalid_union' ? issue.errors.at(-1)?.[0] : undefined;
       setMessage((nested ?? issue).message);
       return;
     }

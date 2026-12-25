@@ -21,7 +21,8 @@ export async function generateStaticParams() {
   }
 }
 
-export default async function ProjectDetailPage({ params }: { params: { slug: string } }) {
+export default async function ProjectDetailPage(props: { params: Promise<{ slug: string }> }) {
+  const params = await props.params;
   const [project] = await selectProjects(eq(schema.projects.slug, params.slug));
 
   if (!project?.isPublished) {

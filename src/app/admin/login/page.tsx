@@ -2,11 +2,12 @@ import { signIn } from '@/lib/auth';
 import { Lock, Github, ShieldAlert, ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 
-export default function AdminLoginPage({
+export default async function AdminLoginPage({
   searchParams,
 }: {
-  searchParams?: { error?: string; callbackUrl?: string };
+  searchParams: Promise<{ error?: string; callbackUrl?: string }>;
 }) {
+  const { error, callbackUrl } = await searchParams;
   return (
     <div className="min-h-screen bg-[#FAF9F6] flex items-center justify-center p-6 text-brand-dark font-sans">
       <div className="max-w-md w-full bg-white border border-border rounded-3xl p-8 sm:p-10 shadow-sm space-y-6">
@@ -25,7 +26,7 @@ export default function AdminLoginPage({
         </div>
 
         {/* Error Alert */}
-        {searchParams?.error && (
+        {error && (
           <div className="p-3.5 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-xs font-mono flex items-center gap-2">
             <ShieldAlert className="w-4 h-4 shrink-0 text-red-600" />
             <span>Access Denied: Your account is not on the admin allowlist.</span>
@@ -36,7 +37,7 @@ export default function AdminLoginPage({
         <form
           action={async () => {
             'use server';
-            await signIn('github', { redirectTo: searchParams?.callbackUrl || '/admin' });
+            await signIn('github', { redirectTo: callbackUrl || '/admin' });
           }}
           className="space-y-4"
         >
