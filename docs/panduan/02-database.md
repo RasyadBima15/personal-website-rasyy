@@ -62,6 +62,9 @@ Isi `story` (diatur di `lib/project-story.ts`, semuanya opsional):
 | `privateReason` | 160 karakter | Alasan kode privat |
 | `problem`, `solution` | 1.500 karakter | "The Problem" dan "What I Built" |
 | `impact`, `learned` | 8 poin, 300 karakter per poin | "Impact" dan "What I Learned" |
+| `researchTitle` | 300 karakter | Judul resmi paper atau skripsi. Kalau diisi, proyek tampil di Research |
+| `researchContext` | 150 karakter | Keterangan, misalnya "Undergraduate Thesis" dan nama kampus |
+| `researchQuestion`, `researchFinding` | 300 dan 400 karakter | Pertanyaan dan temuan utama |
 | `mainScreen`, `result`, `architecture` | 1 gambar | Gambar utama, bukti hasil, diagram |
 | `features` | 3 gambar | Gambar fitur |
 

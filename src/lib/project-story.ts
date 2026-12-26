@@ -27,6 +27,11 @@ export const projectStorySchema = z.object({
   solution: z.string().trim().max(1500).default(''),
   impact: points,
   learned: points,
+  // For projects that are also research. A filled title lists the project under Research on the home page.
+  researchTitle: z.string().trim().max(300).default(''),
+  researchContext: z.string().trim().max(150).default(''),
+  researchQuestion: z.string().trim().max(300).default(''),
+  researchFinding: z.string().trim().max(400).default(''),
   mainScreen: z.array(storyImageSchema).max(1).default([]),
   features: z.array(storyImageSchema).max(MAX_FEATURE_IMAGES).default([]),
   result: z.array(storyImageSchema).max(1).default([]),

@@ -7,7 +7,7 @@ const image = (name: string) => ({ url: `/api/media/uploads/${name}.png`, captio
 describe('project story', () => {
   it('reads a project without a story as empty', () => {
     for (const value of [undefined, null, {}]) {
-      expect(readStory(value)).toMatchObject({ role: '', impact: [], mainScreen: [], features: [] });
+      expect(readStory(value)).toMatchObject({ role: '', impact: [], mainScreen: [], features: [], researchTitle: '' });
     }
   });
 

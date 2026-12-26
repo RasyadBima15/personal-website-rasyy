@@ -12,6 +12,13 @@ const FACTS = [
   { key: 'year', label: 'Year', placeholder: '2026' },
 ] as const;
 
+const RESEARCH = [
+  { key: 'researchTitle', label: 'Paper or Thesis Title', placeholder: 'The full official title', max: 300 },
+  { key: 'researchContext', label: 'Context', placeholder: 'Undergraduate Thesis · Universitas Hasanuddin · 2026', max: 150 },
+  { key: 'researchQuestion', label: 'Research Question', placeholder: 'What did you want to find out?', max: 300 },
+  { key: 'researchFinding', label: 'Main Finding', placeholder: 'The answer, with a number when you have one', max: 400 },
+] as const;
+
 /** The project story, in the order it appears on the page. Everything is optional. */
 export function ProjectStoryFields({
   story,
@@ -81,6 +88,19 @@ export function ProjectStoryFields({
         onChange={(result) => onChange({ result })}
       />
       {list('learned', 'What I Learned (one per line)', 'Shown at the end of the page.')}
+
+      <p className="pt-4 border-t border-border text-sm font-display font-bold text-brand-dark">
+        Research
+        <span className="block text-xs font-sans font-normal text-brand-muted">
+          Only for research projects. Fill in the title to list this project under Research, below Education.
+        </span>
+      </p>
+      {RESEARCH.map(({ key, label, placeholder, max }) => (
+        <label key={key} className="block">
+          <span className="block text-brand-dark font-semibold mb-1">{label}</span>
+          <textarea rows={2} maxLength={max} placeholder={placeholder} value={story[key]} onChange={(e) => onChange({ [key]: e.target.value.replace(/\s*\n\s*/g, ' ') })} className={inputClass} />
+        </label>
+      ))}
     </fieldset>
   );
 }

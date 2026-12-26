@@ -9,6 +9,7 @@ import { readStory } from '@/lib/project-story';
 import { selectProjects } from '@/lib/projects';
 import { RevealOnScroll } from '@/components/public/reveal-on-scroll';
 import { SemanticSearch } from '@/components/public/semantic-search';
+import { ResearchList } from '@/components/public/research-list';
 import { SkillFilter } from '@/components/public/skill-filter';
 import { GraduationCap, Trophy, Globe, Users, ArrowUpRight } from 'lucide-react';
 
@@ -104,6 +105,10 @@ export default async function HomePage() {
     skillIds: projSkillsJunction.filter((j) => j.projectId === p.id).map((j) => j.skillId),
   }));
 
+  const research = projectsRaw
+    .map((p) => ({ ...readStory(p.story), slug: p.slug }))
+    .filter((item) => item.researchTitle);
+
   const experiences = sortNewestFirst(experiencesRaw).map((e) => ({
     ...e,
     skillIds: expSkillsJunction.filter((j) => j.experienceId === e.id).map((j) => j.skillId),
@@ -192,6 +197,8 @@ export default async function HomePage() {
                 </div>
               ))}
             </div>
+
+            <ResearchList items={research} />
           </div>
 
           {/* Honors & Awards */}

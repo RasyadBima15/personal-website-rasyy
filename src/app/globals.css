@@ -72,3 +72,59 @@ body {
 section[id] {
   scroll-margin-top: 6rem;
 }
+
+/* PipelineLoader. Only transform and opacity move, so the browser never has to redo the layout.
+   It waits 0.2s before showing, so quick page changes do not flash. */
+.loader {
+  animation: loader-show 0.2s ease-out 0.2s both;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .loader-travel { animation: loader-travel 2.2s linear infinite; }
+  .loader-ball { animation: loader-hop 2.2s infinite; }
+  .loader-node-1 { animation: loader-node-1 2.2s ease-out infinite both; }
+  .loader-node-2 { animation: loader-node-2 2.2s ease-out infinite both; }
+  .loader-node-3 { animation: loader-node-3 2.2s ease-out infinite both; }
+}
+
+@keyframes loader-show {
+  from { opacity: 0; }
+}
+
+@keyframes loader-travel {
+  0%, 8% { transform: translateX(0); opacity: 1; }
+  38% { transform: translateX(80px); }
+  68%, 88% { transform: translateX(160px); opacity: 1; }
+  94% { transform: translateX(160px); opacity: 0; }
+  95% { transform: translateX(0); opacity: 0; }
+  100% { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes loader-hop {
+  0%, 8% { transform: scale(1.2, 0.8); animation-timing-function: ease-out; }
+  23% { transform: translateY(-34px); animation-timing-function: ease-in; }
+  38% { transform: scale(1.2, 0.8); animation-timing-function: ease-out; }
+  53% { transform: translateY(-34px); animation-timing-function: ease-in; }
+  68% { transform: scale(1.3, 0.7); animation-timing-function: ease-out; }
+  78%, 100% { transform: none; }
+}
+
+@keyframes loader-node-1 {
+  0%, 88% { opacity: 1; transform: none; }
+  94%, 98% { opacity: 0; transform: scale(0.4); }
+  100% { opacity: 1; transform: none; }
+}
+
+@keyframes loader-node-2 {
+  0%, 36% { opacity: 0; transform: scale(0.4); }
+  42% { opacity: 1; transform: scale(1.35); }
+  50%, 88% { opacity: 1; transform: none; }
+  94%, 100% { opacity: 0; transform: scale(0.4); }
+}
+
+@keyframes loader-node-3 {
+  0%, 66% { opacity: 0; transform: scale(0.4); }
+  72% { opacity: 1; transform: scale(1.6); }
+  80%, 88% { opacity: 1; transform: none; }
+  94%, 100% { opacity: 0; transform: scale(0.4); }
+}

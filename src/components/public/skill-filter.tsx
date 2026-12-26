@@ -134,7 +134,7 @@ export function SkillFilter({
                 {expertise.title}
               </h2>
             </div>
-            <p className="text-sm text-brand-muted max-w-md">{expertise.intro}</p>
+            <p className="text-sm text-brand-dark max-w-md">{expertise.intro}</p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -144,11 +144,11 @@ export function SkillFilter({
                 data-reveal
                 className="bg-white p-7 rounded-3xl border border-border shadow-sm space-y-3 relative group hover:border-brand-dark transition"
               >
-                <span className="text-3xl font-display font-bold text-border-strong group-hover:text-warm-orange transition">
+                <span className="text-3xl font-display font-bold text-brand-dark group-hover:text-warm-orange transition">
                   / {String(index + 1).padStart(2, '0')}
                 </span>
                 <h3 className="text-base font-bold text-brand-dark">{card.title}</h3>
-                <p className="text-xs text-brand-muted leading-relaxed">{card.description}</p>
+                <p className="text-xs text-brand-dark leading-relaxed">{card.description}</p>
               </div>
             ))}
           </div>
