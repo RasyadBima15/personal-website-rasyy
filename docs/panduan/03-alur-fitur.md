@@ -24,7 +24,7 @@ Urutan isi: hero, kartu statistik, Expertise, Projects, Experience, Certificatio
 | `/admin/settings` | saklar AI Matcher, link CV (PDF), GitHub, LinkedIn. Link wajib `https`, kosong berarti disembunyikan. Juga email, serta judul dan deskripsi situs untuk tab browser, Google, dan pratinjau link |
 | `/admin/[entity]` | proyek, pengalaman, skill, sertifikasi, dan data lain |
 
-Gambar di form `/admin/[entity]`: sertifikasi 1 gambar; proyek punya tempat sendiri untuk tiap jenis gambar (lihat Detail proyek); pengalaman, penghargaan, dan organisasi sampai 5 gambar (bisa digeser urutannya dan dihapus). Di halaman publik tampil sebagai gambar yang bisa diperbesar (`image-gallery.tsx`): besar untuk sertifikasi dan penghargaan, kecil untuk pengalaman dan organisasi.
+Gambar di form `/admin/[entity]`: sertifikasi 1 gambar; proyek punya tempat sendiri untuk tiap jenis gambar (lihat Detail proyek); pengalaman, penghargaan, dan organisasi sampai 5 gambar (bisa digeser urutannya dan dihapus). Di halaman publik tampil sebagai gambar yang bisa diperbesar (`image-gallery.tsx`): besar untuk sertifikasi dan penghargaan, kecil untuk pengalaman dan organisasi. Kartu yang gambarnya besar menampilkan satu gambar dulu, dengan tombol panah kalau gambarnya lebih dari satu.
 
 Pengalaman, sertifikasi, penghargaan, dan organisasi diurutkan otomatis dari yang terbaru (`lib/newest-first.ts`). Yang belum punya tanggal selesai dianggap masih berjalan dan tampil paling atas. Jenis data lain diatur dengan tombol panah di tabel `/admin/[entity]`. Urutan di admin sama dengan di halaman publik.
 
@@ -112,6 +112,9 @@ Gambar yang diunggah tetapi batal disimpan tertinggal di R2. Kartu Storage di da
 
 ## Daftar proyek di halaman utama
 Hanya 4 proyek pertama yang tampil (`PROJECT_LIMIT` di `skill-filter.tsx`), sesuai urutan di admin. Sisanya dibuka lewat tombol "More projects". Saat pengunjung mencari, semua proyek yang cocok langsung tampil.
+
+## Poin pengalaman di halaman utama
+Tiap pengalaman menampilkan 3 poin pertama (`LIMIT` di `highlight-list.tsx`). Sisanya dibuka lewat tombol "Show more". Saat pengunjung mencari, semua poin langsung tampil supaya kata yang cocok tidak tersembunyi. Tag skill di kartu tetap dibatasi 4, dan skill lainnya tetap ikut dicari.
 
 ## Filter skill
 `skill-filter.tsx` menyaring proyek, pengalaman, dan sertifikasi di browser berdasarkan `skillIds`.

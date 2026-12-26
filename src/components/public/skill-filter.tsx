@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { ProjectCover } from '@/components/public/project-cover';
+import { HighlightList } from '@/components/public/highlight-list';
 import { ImageGallery } from '@/components/public/image-gallery';
 import { WorkSearchInput } from '@/components/public/work-search-input';
 import type { Expertise } from '@/lib/expertise';
@@ -343,16 +344,11 @@ export function SkillFilter({
                 </p>
 
                 {/* Highlights bullet points */}
-                {exp.highlights && exp.highlights.length > 0 && (
-                  <ul className="space-y-1 pt-2">
-                    {exp.highlights.slice(0, 2).map((item, idx) => (
-                      <li key={idx} className="text-xs text-brand-muted flex items-start gap-2">
-                        <span className="text-warm-orange mt-0.5 font-bold">›</span>
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
+                <HighlightList
+                  items={exp.highlights ?? []}
+                  label={`${exp.role} at ${exp.company}`}
+                  showAll={needles.length > 0}
+                />
 
                 <ImageGallery variant="strip" images={exp.imageUrls} alt={`${exp.role} at ${exp.company}`} />
               </div>
