@@ -117,7 +117,7 @@ Hanya 4 proyek pertama yang tampil (`PROJECT_LIMIT` di `skill-filter.tsx`), sesu
 Tiap pengalaman menampilkan 3 poin pertama (`LIMIT` di `highlight-list.tsx`). Sisanya dibuka lewat tombol "Show more". Saat pengunjung mencari, semua poin langsung tampil supaya kata yang cocok tidak tersembunyi. Tag skill di kartu tetap dibatasi 4, dan skill lainnya tetap ikut dicari.
 
 ## Research di halaman utama
-Proyek yang judul riset resminya diisi (`researchTitle`) tampil juga di Research, di bawah Education (`research-list.tsx`). Isinya keterangan, judul resmi, pertanyaan, temuan utama, dan tombol ke halaman proyek. Urutannya mengikuti urutan proyek di admin. Kosongkan judulnya untuk menyembunyikan.
+Proyek yang judul riset resminya diisi (`researchTitle`) tampil juga di Research, di bawah Education (`research-list.tsx`). Isinya keterangan, judul resmi, pertanyaan, batasan (Scope), temuan utama, dan tombol ke halaman proyek. Urutannya mengikuti urutan proyek di admin. Kosongkan judulnya untuk menyembunyikan.
 
 ## Halaman loading
 `pipeline-loader.tsx` dipakai di halaman detail proyek dan `/admin`: titik oranye melompat dari data ke model ke answer. Animasinya hanya CSS (`globals.css`), baru muncul setelah 0,2 detik, dan diam kalau perangkat meminta *reduced motion*. Halaman utama sengaja tidak memakainya karena sudah dibuat lebih dulu.

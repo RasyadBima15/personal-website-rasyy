@@ -31,6 +31,7 @@ export const projectStorySchema = z.object({
   researchTitle: z.string().trim().max(300).default(''),
   researchContext: z.string().trim().max(150).default(''),
   researchQuestion: z.string().trim().max(300).default(''),
+  researchScope: z.string().trim().max(400).default(''),
   researchFinding: z.string().trim().max(400).default(''),
   mainScreen: z.array(storyImageSchema).max(1).default([]),
   features: z.array(storyImageSchema).max(MAX_FEATURE_IMAGES).default([]),

@@ -16,6 +16,7 @@ const RESEARCH = [
   { key: 'researchTitle', label: 'Paper or Thesis Title', placeholder: 'The full official title', max: 300 },
   { key: 'researchContext', label: 'Context', placeholder: 'Undergraduate Thesis · Universitas Hasanuddin · 2026', max: 150 },
   { key: 'researchQuestion', label: 'Research Question', placeholder: 'What did you want to find out?', max: 300 },
+  { key: 'researchScope', label: 'Scope', placeholder: 'The data, models, and measures the study was limited to', max: 400 },
   { key: 'researchFinding', label: 'Main Finding', placeholder: 'The answer, with a number when you have one', max: 400 },
 ] as const;
 
