@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import type { ProjectStory } from '@/lib/project-story';
 
-type Research = Pick<ProjectStory, 'researchTitle' | 'researchContext' | 'researchQuestion' | 'researchScope' | 'researchFinding'> & { slug: string };
+type Research = Pick<ProjectStory, 'researchTitle' | 'researchContext' | 'researchQuestion' | 'researchScope' | 'researchMethod' | 'researchFinding'> & { slug: string };
 
 /** Projects that are also research, below Education. A project is listed when its paper or thesis title is filled in. */
 export function ResearchList({ items }: { items: Research[] }) {
@@ -31,6 +31,12 @@ export function ResearchList({ items }: { items: Research[] }) {
                 <div>
                   <dt className="font-bold">Scope</dt>
                   <dd>{item.researchScope}</dd>
+                </div>
+              )}
+              {item.researchMethod && (
+                <div>
+                  <dt className="font-bold">Method</dt>
+                  <dd>{item.researchMethod}</dd>
                 </div>
               )}
               {item.researchFinding && (
