@@ -41,7 +41,7 @@ export function ResearchList({ items }: { items: Research[] }) {
               )}
               {item.researchFinding && (
                 <div>
-                  <dt className="font-bold">Finding</dt>
+                  <dt className="font-bold">Findings</dt>
                   <dd>{item.researchFinding}</dd>
                 </div>
               )}

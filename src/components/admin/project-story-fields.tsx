@@ -18,10 +18,10 @@ const RESEARCH = [
   { key: 'researchQuestion', label: 'Research Question', placeholder: 'What did you want to find out?', max: 300 },
   { key: 'researchScope', label: 'Scope', placeholder: 'The data, models, and measures the study was limited to, one point per line', max: 400 },
   { key: 'researchMethod', label: 'Method', placeholder: 'How the study was done and measured, one point per line', max: 400 },
-  { key: 'researchFinding', label: 'Main Finding', placeholder: 'The answer, with a number when you have one', max: 400 },
+  { key: 'researchFinding', label: 'Findings', placeholder: 'The answers, with numbers when you have them, one point per line', max: 400 },
 ] as const;
 
-const isPoints = (key: string) => key === 'researchScope' || key === 'researchMethod';
+const isPoints = (key: string) => key === 'researchScope' || key === 'researchMethod' || key === 'researchFinding';
 
 /** The project story, in the order it appears on the page. Everything is optional. */
 export function ProjectStoryFields({
@@ -66,7 +66,7 @@ export function ProjectStoryFields({
         ))}
       </div>
 
-      {text('problem', 'The Problem', 'What was hard before this existed, and for whom?')}
+      {text('problem', 'The Problem', 'What was hard before this existed, and for whom? For research: why the study was needed, shown as "Why This Research".')}
       {text('solution', 'What I Built', 'What does it do for the people who use it? One point per line.')}
       <StoryImagesField
         label="Main Screen"
@@ -83,7 +83,7 @@ export function ProjectStoryFields({
         images={story.features}
         onChange={(features) => onChange({ features })}
       />
-      {list('impact', 'Impact (one per line)', 'What changed because of it? Use numbers when you have them.')}
+      {list('impact', 'Impact (one per line)', 'What changed because of it? Use numbers when you have them. Hidden for research projects, which show their findings instead.')}
       <StoryImagesField
         label="Result"
         hint="A chart, table, or report that shows it worked."
@@ -102,7 +102,7 @@ export function ProjectStoryFields({
       {RESEARCH.map(({ key, label, placeholder, max }) => (
         <label key={key} className="block">
           <span className="block text-brand-dark font-semibold mb-1">{label}</span>
-          {/* Only the scope and the method are shown as points, so only there a line break means something */}
+          {/* Only the scope, the method, and the findings are shown as points, so only there a line break means something */}
           <textarea
             rows={isPoints(key) ? 4 : 2}
             maxLength={max}

@@ -60,12 +60,12 @@ Isi `story` (diatur di `lib/project-story.ts`, semuanya opsional):
 | `role`, `team` | 100 karakter | Fakta singkat |
 | `year` | 20 karakter | Tahun. Kalau kosong, dipakai tahun dari `completion_date` |
 | `privateReason` | 160 karakter | Alasan kode privat |
-| `problem`, `solution` | 1.500 karakter | "The Problem" dan "What I Built". Setiap baris di `solution` tampil sebagai satu poin |
-| `impact`, `learned` | 8 poin, 300 karakter per poin | "Impact" dan "What I Learned" |
+| `problem`, `solution` | 1.500 karakter | "The Problem" (di proyek riset: "Why This Research") dan "What I Built". Setiap baris di `solution` tampil sebagai satu poin |
+| `impact`, `learned` | 8 poin, 300 karakter per poin | "Impact" (tidak tampil di proyek riset) dan "What I Learned" |
 | `researchTitle` | 300 karakter | Judul resmi paper atau skripsi. Kalau diisi, proyek tampil di Research |
 | `researchContext` | 150 karakter | Keterangan, misalnya "Undergraduate Thesis" dan nama kampus |
 | `researchQuestion` | 300 karakter | Pertanyaan riset |
-| `researchScope`, `researchMethod`, `researchFinding` | 400 karakter | Batasan, metode, dan temuan utama. Setiap baris di `researchScope` dan `researchMethod` tampil sebagai satu poin di halaman proyek |
+| `researchScope`, `researchMethod`, `researchFinding` | 400 karakter | Batasan, metode, dan temuan. Setiap baris tampil sebagai satu poin di halaman proyek |
 | `mainScreen`, `result`, `architecture` | 1 gambar | Gambar utama, bukti hasil, diagram |
 | `features` | 3 gambar | Gambar fitur |
 

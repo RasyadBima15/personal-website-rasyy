@@ -37,7 +37,7 @@ Expertise, Statistics, serta email dan teks SEO disimpan di tabel `site_content`
 ## Detail proyek (`/projects/[slug]`)
 `generateStaticParams` membuat daftar halaman saat build. Markdown dibersihkan dengan `rehype-sanitize` sebelum ditampilkan. Tabel Markdown belum didukung, jadi pakai daftar.
 
-Urutan halaman: ringkasan dan fakta singkat, The Problem, What I Built, Scope dan Method (khusus proyek riset), Impact, How It Works, What I Learned. Bagian yang kosong tidak ditampilkan. Bagian awal ditulis untuk pembaca umum, dan tombol "Jump to technical details" langsung menuju How It Works.
+Urutan halaman: ringkasan dan fakta singkat, The Problem, What I Built, Impact, How It Works, What I Learned. Di proyek riset (`researchTitle` terisi), The Problem berjudul "Why This Research", dan Impact diganti Scope, Method, dan Findings. Bagian yang kosong tidak ditampilkan. Bagian awal ditulis untuk pembaca umum, dan tombol "Jump to technical details" langsung menuju How It Works.
 
 **Gambar** (`story-collage.tsx`): di layar lebar, cerita ada di kiri dan gambar di kanan, tetap terlihat saat teks digulir. Di layar kecil urutannya gambar utama, teks, lalu gambar lain.
 - Main Screen tampil paling besar. Kalau kosong, dipakai Cover.
@@ -117,7 +117,7 @@ Hanya 4 proyek pertama yang tampil (`PROJECT_LIMIT` di `skill-filter.tsx`), sesu
 Tiap pengalaman menampilkan 3 poin pertama (`LIMIT` di `highlight-list.tsx`). Sisanya dibuka lewat tombol "Show more". Saat pengunjung mencari, semua poin langsung tampil supaya kata yang cocok tidak tersembunyi. Tag skill di kartu tetap dibatasi 4, dan skill lainnya tetap ikut dicari.
 
 ## Research di halaman utama
-Proyek yang judul riset resminya diisi (`researchTitle`) tampil juga di Research, di bawah Education (`research-list.tsx`). Isinya keterangan, judul resmi, pertanyaan, batasan (Scope), metode, temuan utama, dan tombol ke halaman proyek. Urutannya mengikuti urutan proyek di admin. Kosongkan judulnya untuk menyembunyikan.
+Proyek yang judul riset resminya diisi (`researchTitle`) tampil juga di Research, di bawah Education (`research-list.tsx`). Isinya keterangan, judul resmi, pertanyaan, batasan (Scope), metode, temuan (Findings), dan tombol ke halaman proyek. Urutannya mengikuti urutan proyek di admin. Kosongkan judulnya untuk menyembunyikan.
 
 ## Halaman loading
 `pipeline-loader.tsx` dipakai di halaman utama, halaman detail proyek, dan `/admin`: titik oranye melompat dari data ke model ke answer. Animasinya hanya CSS (`globals.css`), baru muncul setelah 0,2 detik, dan diam kalau perangkat meminta *reduced motion*. `loading-scroll.tsx` menjaga posisi gulir: `ScrollToTop` di halaman loading menggulir ke paling atas, dan `ScrollToHash` di halaman utama menggulir ke bagian di alamat (misalnya `/#projects`) setelah halamannya ada.

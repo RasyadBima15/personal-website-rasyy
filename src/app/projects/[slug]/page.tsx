@@ -68,11 +68,14 @@ export default async function ProjectDetailPage(props: { params: Promise<{ slug:
 
   // The cover is only used when there is no main screen, so the same product is not shown twice
   const images = [...(story.mainScreen.length > 0 ? story.mainScreen : cover), ...story.features];
-  const hasStory = Boolean(story.problem || story.solution || story.impact.length > 0);
+  // Research projects explain why the study was done and what it found, instead of an impact
+  const isResearch = Boolean(story.researchTitle);
+  const impact = isResearch ? [] : story.impact;
+  const hasStory = Boolean(story.problem || story.solution || impact.length > 0 || (isResearch && story.researchFinding));
   const storyText = (
     <>
       {story.problem && (
-        <StorySection title="The Problem">
+        <StorySection title={isResearch ? 'Why This Research' : 'The Problem'}>
           <StoryText>{story.problem}</StoryText>
         </StorySection>
       )}
@@ -81,20 +84,25 @@ export default async function ProjectDetailPage(props: { params: Promise<{ slug:
           <StoryPoints points={toPoints(story.solution)} />
         </StorySection>
       )}
-      {/* Scope and Method are only for projects that are also research */}
-      {story.researchTitle && story.researchScope && (
+      {/* Scope, Method, and Findings are only for projects that are also research */}
+      {isResearch && story.researchScope && (
         <StorySection title="Scope">
           <StoryPoints points={toPoints(story.researchScope)} />
         </StorySection>
       )}
-      {story.researchTitle && story.researchMethod && (
+      {isResearch && story.researchMethod && (
         <StorySection title="Method">
           <StoryPoints points={toPoints(story.researchMethod)} />
         </StorySection>
       )}
-      {story.impact.length > 0 && (
+      {isResearch && story.researchFinding && (
+        <StorySection title="Findings">
+          <StoryPoints points={toPoints(story.researchFinding)} />
+        </StorySection>
+      )}
+      {impact.length > 0 && (
         <StorySection title="Impact">
-          <StoryPoints points={story.impact} />
+          <StoryPoints points={impact} />
         </StorySection>
       )}
     </>
