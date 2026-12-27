@@ -5,7 +5,7 @@ import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { StoryCollage } from '@/components/public/story-collage';
 import { StoryImages } from '@/components/public/story-images';
-import { readStory } from '@/lib/project-story';
+import { readStory, toPoints } from '@/lib/project-story';
 import { selectProjects } from '@/lib/projects';
 import { MarkdownContent } from '@/components/markdown-content';
 import { ArrowDown, ArrowLeft, ArrowUpRight, Github, ExternalLink, Lock } from 'lucide-react';
@@ -78,7 +78,7 @@ export default async function ProjectDetailPage(props: { params: Promise<{ slug:
       )}
       {story.solution && (
         <StorySection title="What I Built">
-          <StoryText>{story.solution}</StoryText>
+          <StoryPoints points={toPoints(story.solution)} />
         </StorySection>
       )}
       {story.impact.length > 0 && (

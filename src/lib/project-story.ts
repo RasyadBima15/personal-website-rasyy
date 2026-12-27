@@ -51,6 +51,11 @@ export function cropPosition({ focus }: StoryImage): string {
   return `${x}% ${y}%`;
 }
 
+/** One point per line. Empty lines are skipped. */
+export function toPoints(text: string): string[] {
+  return text.split('\n').map((line) => line.trim()).filter(Boolean);
+}
+
 export type ProjectStory = z.infer<typeof projectStorySchema>;
 
 /** Fills in missing fields. Projects saved before this feature have an empty story. */

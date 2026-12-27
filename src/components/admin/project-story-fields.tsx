@@ -65,7 +65,7 @@ export function ProjectStoryFields({
       </div>
 
       {text('problem', 'The Problem', 'What was hard before this existed, and for whom?')}
-      {text('solution', 'What I Built', 'What does it do for the people who use it?')}
+      {text('solution', 'What I Built', 'What does it do for the people who use it? One point per line.')}
       <StoryImagesField
         label="Main Screen"
         hint="The most important screen. Landscape images at least 1600 px wide, portrait at least 1000 px."

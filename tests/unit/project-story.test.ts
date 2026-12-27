@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { entityProblems, newEntityItem } from '@/lib/entity-form';
-import { cropPosition, projectImageUrls, readStory } from '@/lib/project-story';
+import { cropPosition, projectImageUrls, readStory, toPoints } from '@/lib/project-story';
 
 const image = (name: string) => ({ url: `/api/media/uploads/${name}.png`, caption: '' });
 
@@ -28,5 +28,12 @@ describe('project story', () => {
   it('keeps the chosen crop and falls back to the top', () => {
     const story = readStory({ features: [{ ...image('a'), focus: { x: 40, y: 75 } }, image('b')] });
     expect(story.features.map(cropPosition)).toEqual(['40% 75%', '50% 0%']);
+  });
+});
+
+describe('toPoints', () => {
+  it('turns each line into a point and skips empty lines', () => {
+    expect(toPoints('First\n\n  Second \r\nThird')).toEqual(['First', 'Second', 'Third']);
+    expect(toPoints('')).toEqual([]);
   });
 });
