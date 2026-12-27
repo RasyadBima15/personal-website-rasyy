@@ -65,7 +65,7 @@ Isi `story` (diatur di `lib/project-story.ts`, semuanya opsional):
 | `researchTitle` | 300 karakter | Judul resmi paper atau skripsi. Kalau diisi, proyek tampil di Research |
 | `researchContext` | 150 karakter | Keterangan, misalnya "Undergraduate Thesis" dan nama kampus |
 | `researchQuestion` | 300 karakter | Pertanyaan riset |
-| `researchScope`, `researchMethod`, `researchFinding` | 400 karakter | Batasan, metode, dan temuan utama. Setiap baris di `researchMethod` tampil sebagai satu poin di halaman proyek |
+| `researchScope`, `researchMethod`, `researchFinding` | 400 karakter | Batasan, metode, dan temuan utama. Setiap baris di `researchScope` dan `researchMethod` tampil sebagai satu poin di halaman proyek |
 | `mainScreen`, `result`, `architecture` | 1 gambar | Gambar utama, bukti hasil, diagram |
 | `features` | 3 gambar | Gambar fitur |
 

@@ -16,10 +16,12 @@ const RESEARCH = [
   { key: 'researchTitle', label: 'Paper or Thesis Title', placeholder: 'The full official title', max: 300 },
   { key: 'researchContext', label: 'Context', placeholder: 'Undergraduate Thesis · Universitas Hasanuddin · 2026', max: 150 },
   { key: 'researchQuestion', label: 'Research Question', placeholder: 'What did you want to find out?', max: 300 },
-  { key: 'researchScope', label: 'Scope', placeholder: 'The data, models, and measures the study was limited to', max: 400 },
+  { key: 'researchScope', label: 'Scope', placeholder: 'The data, models, and measures the study was limited to, one point per line', max: 400 },
   { key: 'researchMethod', label: 'Method', placeholder: 'How the study was done and measured, one point per line', max: 400 },
   { key: 'researchFinding', label: 'Main Finding', placeholder: 'The answer, with a number when you have one', max: 400 },
 ] as const;
+
+const isPoints = (key: string) => key === 'researchScope' || key === 'researchMethod';
 
 /** The project story, in the order it appears on the page. Everything is optional. */
 export function ProjectStoryFields({
@@ -100,13 +102,13 @@ export function ProjectStoryFields({
       {RESEARCH.map(({ key, label, placeholder, max }) => (
         <label key={key} className="block">
           <span className="block text-brand-dark font-semibold mb-1">{label}</span>
-          {/* Only the method is shown as points, so only there a line break means something */}
+          {/* Only the scope and the method are shown as points, so only there a line break means something */}
           <textarea
-            rows={key === 'researchMethod' ? 4 : 2}
+            rows={isPoints(key) ? 4 : 2}
             maxLength={max}
             placeholder={placeholder}
             value={story[key]}
-            onChange={(e) => onChange({ [key]: key === 'researchMethod' ? e.target.value : e.target.value.replace(/\s*\n\s*/g, ' ') })}
+            onChange={(e) => onChange({ [key]: isPoints(key) ? e.target.value : e.target.value.replace(/\s*\n\s*/g, ' ') })}
             className={inputClass}
           />
         </label>
