@@ -72,6 +72,8 @@ export default async function RootLayout({
   return (
     <html
       lang="en"
+      // Smooth scrolling is for links within a page. This makes Next.js jump straight to the top of a new page.
+      data-scroll-behavior="smooth"
       className={`${inter.variable} ${playfair.variable} ${jakarta.variable} ${jetbrains.variable} scroll-smooth`}
       suppressHydrationWarning
     >
