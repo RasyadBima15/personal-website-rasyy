@@ -40,7 +40,11 @@ export function RevealOnScroll() {
       observer.observe(el);
     });
 
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      // Without the observer nothing would show these again
+      document.querySelectorAll('.reveal-hidden').forEach((el) => el.classList.remove('reveal-hidden'));
+    };
   }, []);
 
   return null;

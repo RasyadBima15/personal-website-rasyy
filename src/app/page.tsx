@@ -126,8 +126,9 @@ export default async function HomePage() {
 
   return (
     <div className="space-y-12 pb-12">
-      <RevealOnScroll />
+      {/* Scroll first, so sections above the chosen one are not hidden */}
       <ScrollToHash />
+      <RevealOnScroll />
       {/* 1. Hero Section (Warm Editorial Layout) */}
       <Hero
         profileImageUrl={settings?.profileImageUrl}
