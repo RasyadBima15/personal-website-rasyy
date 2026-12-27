@@ -8,6 +8,7 @@ import { getContact, getExpertise, getStats } from '@/lib/content';
 import { readStory } from '@/lib/project-story';
 import { selectProjects } from '@/lib/projects';
 import { RevealOnScroll } from '@/components/public/reveal-on-scroll';
+import { ScrollToHash } from '@/components/loading-scroll';
 import { SemanticSearch } from '@/components/public/semantic-search';
 import { ResearchList } from '@/components/public/research-list';
 import { SkillFilter } from '@/components/public/skill-filter';
@@ -126,6 +127,7 @@ export default async function HomePage() {
   return (
     <div className="space-y-12 pb-12">
       <RevealOnScroll />
+      <ScrollToHash />
       {/* 1. Hero Section (Warm Editorial Layout) */}
       <Hero
         profileImageUrl={settings?.profileImageUrl}
