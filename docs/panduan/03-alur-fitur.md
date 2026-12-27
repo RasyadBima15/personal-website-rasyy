@@ -37,7 +37,7 @@ Expertise, Statistics, serta email dan teks SEO disimpan di tabel `site_content`
 ## Detail proyek (`/projects/[slug]`)
 `generateStaticParams` membuat daftar halaman saat build. Markdown dibersihkan dengan `rehype-sanitize` sebelum ditampilkan. Tabel Markdown belum didukung, jadi pakai daftar.
 
-Urutan halaman: ringkasan dan fakta singkat, The Problem, What I Built, Impact, How It Works, What I Learned. Bagian yang kosong tidak ditampilkan. Bagian awal ditulis untuk pembaca umum, dan tombol "Jump to technical details" langsung menuju How It Works.
+Urutan halaman: ringkasan dan fakta singkat, The Problem, What I Built, Method (khusus proyek riset), Impact, How It Works, What I Learned. Bagian yang kosong tidak ditampilkan. Bagian awal ditulis untuk pembaca umum, dan tombol "Jump to technical details" langsung menuju How It Works.
 
 **Gambar** (`story-collage.tsx`): di layar lebar, cerita ada di kiri dan gambar di kanan, tetap terlihat saat teks digulir. Di layar kecil urutannya gambar utama, teks, lalu gambar lain.
 - Main Screen tampil paling besar. Kalau kosong, dipakai Cover.

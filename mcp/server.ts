@@ -136,7 +136,7 @@ async function main() {
         'ALWAYS call it first without `confirm`: that saves nothing and returns the old and new text. Show both to the user in the chat, ' +
         'and call it again with `confirm: true` and the returned `updatedAt` only after the user agrees. ' +
         'New entries are drafts; set isPublished to true only when the user asks to publish. ' +
-        'Story fields use names such as "story.problem"; impact and learned are lists of short points, and story.solution is text with one point per line. ' +
+        'Story fields use names such as "story.problem"; impact and learned are lists of short points, and story.solution and story.researchMethod are text with one point per line. ' +
         'Images are added with add_image. Entries can only be deleted in the admin panel.',
       inputSchema: {
         type: typeSchema,

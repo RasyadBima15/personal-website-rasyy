@@ -81,6 +81,12 @@ export default async function ProjectDetailPage(props: { params: Promise<{ slug:
           <StoryPoints points={toPoints(story.solution)} />
         </StorySection>
       )}
+      {/* Only for projects that are also research */}
+      {story.researchTitle && story.researchMethod && (
+        <StorySection title="Method">
+          <StoryPoints points={toPoints(story.researchMethod)} />
+        </StorySection>
+      )}
       {story.impact.length > 0 && (
         <StorySection title="Impact">
           <StoryPoints points={story.impact} />

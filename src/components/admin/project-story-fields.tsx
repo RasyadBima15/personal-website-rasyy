@@ -17,7 +17,7 @@ const RESEARCH = [
   { key: 'researchContext', label: 'Context', placeholder: 'Undergraduate Thesis · Universitas Hasanuddin · 2026', max: 150 },
   { key: 'researchQuestion', label: 'Research Question', placeholder: 'What did you want to find out?', max: 300 },
   { key: 'researchScope', label: 'Scope', placeholder: 'The data, models, and measures the study was limited to', max: 400 },
-  { key: 'researchMethod', label: 'Method', placeholder: 'How the study was done and measured', max: 400 },
+  { key: 'researchMethod', label: 'Method', placeholder: 'How the study was done and measured, one point per line', max: 400 },
   { key: 'researchFinding', label: 'Main Finding', placeholder: 'The answer, with a number when you have one', max: 400 },
 ] as const;
 
@@ -100,7 +100,15 @@ export function ProjectStoryFields({
       {RESEARCH.map(({ key, label, placeholder, max }) => (
         <label key={key} className="block">
           <span className="block text-brand-dark font-semibold mb-1">{label}</span>
-          <textarea rows={2} maxLength={max} placeholder={placeholder} value={story[key]} onChange={(e) => onChange({ [key]: e.target.value.replace(/\s*\n\s*/g, ' ') })} className={inputClass} />
+          {/* Only the method is shown as points, so only there a line break means something */}
+          <textarea
+            rows={key === 'researchMethod' ? 4 : 2}
+            maxLength={max}
+            placeholder={placeholder}
+            value={story[key]}
+            onChange={(e) => onChange({ [key]: key === 'researchMethod' ? e.target.value : e.target.value.replace(/\s*\n\s*/g, ' ') })}
+            className={inputClass}
+          />
         </label>
       ))}
     </fieldset>
