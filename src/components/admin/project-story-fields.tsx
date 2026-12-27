@@ -77,7 +77,7 @@ export function ProjectStoryFields({
       />
       <StoryImagesField
         label="Key Features"
-        hint="One screen per image, not a collage. Shown in pairs as cropped thumbnails, and an image without a pair is shown whole."
+        hint="One screen per image, not a collage. Landscape images are shown in pairs as cropped thumbnails, and one without a pair is shown whole. Portrait images are always shown whole."
         isCropped
         max={MAX_FEATURE_IMAGES}
         images={story.features}

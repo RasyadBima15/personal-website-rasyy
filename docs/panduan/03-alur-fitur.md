@@ -41,7 +41,8 @@ Urutan halaman: ringkasan dan fakta singkat, The Problem, What I Built, Impact, 
 
 **Gambar** (`story-collage.tsx`): di layar lebar, cerita ada di kiri dan gambar di kanan, tetap terlihat saat teks digulir. Di layar kecil urutannya gambar utama, teks, lalu gambar lain.
 - Main Screen tampil paling besar. Kalau kosong, dipakai Cover.
-- Key Features tampil berpasangan dan dipotong. Bagian yang terlihat dipilih di admin dengan ikon crop. Gambar tanpa pasangan tampil utuh.
+- Key Features yang mendatar tampil berpasangan dan dipotong. Bagian yang terlihat dipilih di admin dengan ikon crop. Gambar tanpa pasangan tampil utuh.
+- Gambar tegak, seperti layar HP, selalu tampil utuh, dua per baris.
 - Result dan Architecture Diagram selalu tampil utuh.
 - Kartu di halaman utama memakai Cover, atau Main Screen kalau Cover kosong.
 

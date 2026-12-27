@@ -15,7 +15,8 @@ const buttonClass =
  * On small screens the order is: first image, text, other images.
  *
  * The first image and the results are shown whole, because a cropped chart cannot be read.
- * The images between them are cropped thumbnails in pairs. One without a pair is shown whole too.
+ * Portrait images, such as phone screens, are also shown whole, two per row.
+ * The landscape images between them are cropped thumbnails in pairs. One without a pair is shown whole too.
  */
 export function StoryCollage({
   images: given,
@@ -30,11 +31,13 @@ export function StoryCollage({
 }) {
   const [images, measure] = useImageSizes([...given, ...results]);
   const [open, setOpen] = useState<number | null>(null);
-  const pairedCount = Math.floor(Math.max(0, given.length - 1) / 2) * 2;
-  const paired = images.slice(1, 1 + pairedCount);
-  const whole = images.slice(1 + pairedCount);
+  const portraits = images.slice(1).filter(isPortrait);
+  const features = images.slice(1, given.length).filter((image) => !isPortrait(image));
+  const pairedCount = Math.floor(features.length / 2) * 2;
+  const paired = features.slice(0, pairedCount);
+  const whole = [...features.slice(pairedCount), ...images.slice(given.length).filter((image) => !isPortrait(image))];
 
-  const wholeFigure = (image: StoryImage, className = '') => (
+  const wholeFigure = (image: StoryImage, { className = '', isInPair = false } = {}) => (
     <figure key={image.url} className={`space-y-2.5 text-center ${className}`}>
       <button
         type="button"
@@ -50,7 +53,7 @@ export function StoryCollage({
           sizes="(max-width: 1024px) 100vw, 540px"
           priority={image === images[0]}
           onLoad={(e) => measure(image, e.currentTarget)}
-          className={isPortrait(image) ? 'w-auto h-auto max-w-full max-h-[60vh]' : 'w-full h-auto'}
+          className={isPortrait(image) && !isInPair ? 'w-auto h-auto max-w-full max-h-[60vh]' : 'w-full h-auto'}
         />
       </button>
       {image.caption && <figcaption className="text-xs text-brand-muted">{image.caption}</figcaption>}
@@ -63,7 +66,7 @@ export function StoryCollage({
 
       {/* `contents` lets both image groups take their own place around the text on small screens */}
       <div className="contents lg:block lg:order-2 lg:sticky lg:top-28 lg:space-y-4">
-        {wholeFigure(images[0], 'order-1')}
+        {wholeFigure(images[0], { className: 'order-1' })}
 
         {images.length > 1 && (
           <div className="order-3 space-y-4">
@@ -83,6 +86,7 @@ export function StoryCollage({
                         alt={image.caption || alt}
                         fill
                         sizes="(max-width: 1024px) 50vw, 270px"
+                        onLoad={(e) => measure(image, e.currentTarget)}
                         style={{ objectPosition: cropPosition(image) }}
                         className="object-cover"
                       />
@@ -91,6 +95,13 @@ export function StoryCollage({
                   </figure>
                 ))}
               </div>
+            )}
+            {portraits.length > 1 ? (
+              <div className="grid grid-cols-2 gap-4 items-start">
+                {portraits.map((image) => wholeFigure(image, { isInPair: true }))}
+              </div>
+            ) : (
+              portraits.map((image) => wholeFigure(image))
             )}
             {whole.map((image) => wholeFigure(image))}
           </div>
