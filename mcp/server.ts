@@ -137,6 +137,7 @@ async function main() {
         'and call it again with `confirm: true` and the returned `updatedAt` only after the user agrees. ' +
         'New entries are drafts; set isPublished to true only when the user asks to publish. ' +
         'Story fields use names such as "story.problem"; impact and learned are lists of short points, and story.solution, story.researchScope and story.researchMethod are text with one point per line. ' +
+        'story.isMobileApp (true or false) shows the images of a mobile app in one row below the text. ' +
         'Images are added with add_image. Entries can only be deleted in the admin panel.',
       inputSchema: {
         type: typeSchema,
@@ -206,7 +207,7 @@ async function main() {
       title: 'Add an image to the website',
       description:
         'Uploads one image from the folder of list_images and puts it in an existing entry. ' +
-        'Places for projects: cover (the card on the home page; without it the main screen is used), mainScreen, features (up to 3), result, architecture. ' +
+        'Places for projects: cover (the card on the home page; without it the main screen is used), mainScreen, features (up to 3, or 8 when story.isMobileApp is true), result, architecture. ' +
         'For certifications: certificate. For experiences, awards and organizations: images (up to 5). ' +
         'ALWAYS call it first without `confirm`: that uploads nothing and returns the image to look at, with what would change. ' +
         'Check that it fits the place and shows no passwords, addresses or private data, tell the user what you see and which image it replaces, ' +

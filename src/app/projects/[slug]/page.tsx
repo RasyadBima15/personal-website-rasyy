@@ -3,6 +3,7 @@ import * as schema from '@/db/schema';
 import { eq } from 'drizzle-orm';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
+import { ScreenshotRow } from '@/components/public/screenshot-row';
 import { StoryCollage } from '@/components/public/story-collage';
 import { StoryImages } from '@/components/public/story-images';
 import { readStory, toPoints } from '@/lib/project-story';
@@ -72,13 +73,19 @@ export default async function ProjectDetailPage(props: { params: Promise<{ slug:
   const isResearch = Boolean(story.researchTitle);
   const impact = isResearch ? [] : story.impact;
   const hasStory = Boolean(story.problem || story.solution || impact.length > 0 || (isResearch && story.researchFinding));
-  const storyText = (
+  const screenshots = story.isMobileApp ? [...images, ...story.result] : [];
+  const problemText = story.problem && (
+    <StorySection title={isResearch ? 'Why This Research' : 'The Problem'}>
+      <StoryText>{story.problem}</StoryText>
+    </StorySection>
+  );
+  const impactText = impact.length > 0 && (
+    <StorySection title="Impact">
+      <StoryPoints points={impact} />
+    </StorySection>
+  );
+  const builtText = (
     <>
-      {story.problem && (
-        <StorySection title={isResearch ? 'Why This Research' : 'The Problem'}>
-          <StoryText>{story.problem}</StoryText>
-        </StorySection>
-      )}
       {story.solution && (
         <StorySection title="What I Built">
           <StoryPoints points={toPoints(story.solution)} />
@@ -100,11 +107,13 @@ export default async function ProjectDetailPage(props: { params: Promise<{ slug:
           <StoryPoints points={toPoints(story.researchFinding)} />
         </StorySection>
       )}
-      {impact.length > 0 && (
-        <StorySection title="Impact">
-          <StoryPoints points={impact} />
-        </StorySection>
-      )}
+    </>
+  );
+  const storyText = (
+    <>
+      {problemText}
+      {builtText}
+      {impactText}
     </>
   );
 
@@ -167,11 +176,31 @@ export default async function ProjectDetailPage(props: { params: Promise<{ slug:
           >
             Jump to technical details <ArrowDown className="w-3.5 h-3.5" />
           </a>
+          {screenshots.length > 0 && (
+            <a
+              href="#screenshots"
+              className="inline-flex items-center gap-2 px-3 py-2.5 text-xs font-semibold text-brand-dark hover:text-warm-orange transition"
+            >
+              See screenshots <ArrowDown className="w-3.5 h-3.5" />
+            </a>
+          )}
         </div>
       </header>
 
       {/* The story, for every reader */}
-      {hasStory && images.length > 0 ? (
+      {story.isMobileApp ? (
+        <>
+          {/* The problem and the impact share the left column. Small screens keep the reading order. */}
+          {hasStory && (
+            <div className="space-y-10 lg:space-y-0 lg:grid lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:gap-x-14 lg:gap-y-10 lg:items-start">
+              <div className="lg:col-start-1 empty:hidden">{problemText}</div>
+              <div className="lg:col-start-2 lg:row-start-1 lg:row-span-2 space-y-10 empty:hidden">{builtText}</div>
+              <div className="lg:col-start-1 empty:hidden">{impactText}</div>
+            </div>
+          )}
+          {screenshots.length > 0 && <ScreenshotRow images={screenshots} alt={project.title} />}
+        </>
+      ) : hasStory && images.length > 0 ? (
         <StoryCollage images={images} results={story.result} alt={project.title}>
           {storyText}
         </StoryCollage>

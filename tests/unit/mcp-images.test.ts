@@ -53,6 +53,8 @@ describe('MCP images', () => {
     const project = newEntityItem(1);
     project.story.features = [image('1'), image('2'), image('3')];
     expect(() => placeImage('projects', project, 'features', image('4'))).toThrow(/already has 3/);
+    const mobile = { ...project, story: { ...project.story, isMobileApp: true } };
+    expect(placeImage('projects', mobile, 'features', image('4')).story.features).toHaveLength(4);
     expect(() => placeImage('projects', project, 'features', image('4'), '/api/media/9')).toThrow(/No image/);
     expect(placeImage('projects', project, 'features', image('4'), '/api/media/2').story.features).toEqual([image('1'), image('4'), image('3')]);
   });

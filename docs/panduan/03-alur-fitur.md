@@ -46,6 +46,13 @@ Urutan halaman: ringkasan dan fakta singkat, The Problem, What I Built, Impact, 
 - Result dan Architecture Diagram selalu tampil utuh.
 - Kartu di halaman utama memakai Cover, atau Main Screen kalau Cover kosong.
 
+**Aplikasi mobile** (`screenshot-row.tsx`): kalau **Mobile app: show screenshots in a row** dicentang di form proyek, gambar pindah ke bagian "Screenshots", setelah Impact dan sebelum How It Works.
+- Di layar lebar, teks tampil dua kolom: The Problem dan Impact di kiri, What I Built di kanan.
+- Isi deretan: Main Screen (atau Cover kalau kosong), Key Features, lalu Result. Gambar tidak dipotong. Gambar tegak tingginya sama.
+- Di HP deretannya digeser dengan jari. Di layar lebar ada tombol panah kalau gambarnya tidak muat.
+- Key Features bisa sampai 8 gambar. Kalau centangnya dilepas, gambar harus dikurangi menjadi 3 sebelum bisa disimpan.
+- Tautan "See screenshots" muncul di sebelah "Jump to technical details".
+
 Sebelum `db:push` menambah kolom `story`, halaman publik tetap berjalan tanpa cerita (`lib/projects.ts`).
 
 ## Login admin

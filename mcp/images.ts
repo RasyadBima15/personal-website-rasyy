@@ -3,7 +3,7 @@ import path from 'node:path';
 import sharp from 'sharp';
 import type { EntityType } from '../src/lib/entity-store';
 import { MAX_UPLOAD_BYTES, MAX_UPLOAD_MB } from '../src/lib/media';
-import { MAX_FEATURE_IMAGES, type StoryImage } from '../src/lib/project-story';
+import { maxFeatureImages, type StoryImage } from '../src/lib/project-story';
 
 // SVG is left to the admin panel, because it can contain scripts and has no reliable size
 const FORMATS: Record<string, string> = { png: 'image/png', jpeg: 'image/jpeg', webp: 'image/webp' };
@@ -80,7 +80,7 @@ export function placeImage(type: EntityType, entry: any, slot: ImageSlot, image:
   else {
     const list: any[] = slot === 'features' ? next.story.features : (next.imageUrls ??= []);
     const item = slot === 'features' ? image : image.url;
-    const limit = slot === 'features' ? MAX_FEATURE_IMAGES : LIST_LIMIT;
+    const limit = slot === 'features' ? maxFeatureImages(next.story) : LIST_LIMIT;
     if (replaceUrl) {
       const index = list.findIndex((existing) => (existing.url ?? existing) === replaceUrl);
       if (index < 0) throw new Error(`No image in ${slot} has the address ${replaceUrl}.`);

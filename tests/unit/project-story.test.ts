@@ -23,6 +23,7 @@ describe('project story', () => {
     const project = { ...newEntityItem(1), title: 'Demo', slug: 'demo', tagline: 'A long enough tagline' };
     const story = { ...project.story, features: ['a', 'b', 'c', 'd'].map(image) };
     expect(entityProblems('projects', { ...project, story })[0]).toMatch(/^Features: /);
+    expect(entityProblems('projects', { ...project, story: { ...story, isMobileApp: true } })).toEqual([]);
   });
 
   it('keeps the chosen crop and falls back to the top', () => {

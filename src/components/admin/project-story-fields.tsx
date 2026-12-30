@@ -1,7 +1,7 @@
 'use client';
 
 import { StoryImagesField } from '@/components/admin/story-images-field';
-import { MAX_FEATURE_IMAGES, type ProjectStory } from '@/lib/project-story';
+import { maxFeatureImages, type ProjectStory } from '@/lib/project-story';
 
 const inputClass =
   'w-full px-3 py-2 bg-[#FAF9F6] border border-border rounded-xl text-brand-dark focus:bg-white focus:border-brand-dark transition';
@@ -68,6 +68,20 @@ export function ProjectStoryFields({
 
       {text('problem', 'The Problem', 'What was hard before this existed, and for whom? For research: why the study was needed, shown as "Why This Research".')}
       {text('solution', 'What I Built', 'What does it do for the people who use it? One point per line.')}
+      <label className="flex items-start gap-2.5 cursor-pointer">
+        <input
+          type="checkbox"
+          checked={story.isMobileApp}
+          onChange={(e) => onChange({ isMobileApp: e.target.checked })}
+          className="mt-0.5 w-4 h-4 accent-brand-dark"
+        />
+        <span>
+          <span className="block text-brand-dark font-semibold">Mobile app: show screenshots in a row</span>
+          <span className="block text-brand-muted font-sans">
+            The images go below the text and can be swiped, like an app store page. Allows {maxFeatureImages({ isMobileApp: true })} feature images instead of {maxFeatureImages({})}.
+          </span>
+        </span>
+      </label>
       <StoryImagesField
         label="Main Screen"
         hint="The most important screen. Landscape images at least 1600 px wide, portrait at least 1000 px."
@@ -77,9 +91,13 @@ export function ProjectStoryFields({
       />
       <StoryImagesField
         label="Key Features"
-        hint="One screen per image, not a collage. Landscape images are shown in pairs as cropped thumbnails, and one without a pair is shown whole. Portrait images are always shown whole."
-        isCropped
-        max={MAX_FEATURE_IMAGES}
+        hint={
+          story.isMobileApp
+            ? 'One screen per image, not a collage. Every image is shown whole, in this order.'
+            : 'One screen per image, not a collage. Landscape images are shown in pairs as cropped thumbnails, and one without a pair is shown whole. Portrait images are always shown whole.'
+        }
+        isCropped={!story.isMobileApp}
+        max={maxFeatureImages(story)}
         images={story.features}
         onChange={(features) => onChange({ features })}
       />

@@ -3,7 +3,11 @@ import { z } from 'zod';
 // Uploaded images are stored as site-relative /api/media/ paths
 export const imageUrlSchema = z.union([z.string().url(), z.string().startsWith('/api/media/')]);
 
-export const MAX_FEATURE_IMAGES = 3;
+const MAX_FEATURE_IMAGES = 3;
+const MAX_MOBILE_FEATURE_IMAGES = 8;
+
+/** Mobile apps show their images in a row that scrolls, so there is room for more. */
+export const maxFeatureImages = (story: { isMobileApp?: boolean }) => (story.isMobileApp ? MAX_MOBILE_FEATURE_IMAGES : MAX_FEATURE_IMAGES);
 
 const storyImageSchema = z.object({
   url: imageUrlSchema,
@@ -34,8 +38,11 @@ export const projectStorySchema = z.object({
   researchScope: z.string().trim().max(400).default(''),
   researchMethod: z.string().trim().max(400).default(''),
   researchFinding: z.string().trim().max(400).default(''),
+  // Shows the images in one row below the text, like an app store page, instead of beside it
+  isMobileApp: z.boolean().default(false),
   mainScreen: z.array(storyImageSchema).max(1).default([]),
-  features: z.array(storyImageSchema).max(MAX_FEATURE_IMAGES).default([]),
+  // The lower limit for other projects is checked in entityProblems, so a saved story can always be read
+  features: z.array(storyImageSchema).max(MAX_MOBILE_FEATURE_IMAGES).default([]),
   result: z.array(storyImageSchema).max(1).default([]),
   architecture: z.array(storyImageSchema).max(1).default([]),
 });

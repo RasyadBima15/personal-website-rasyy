@@ -1,5 +1,5 @@
 import type { ZodTypeAny } from 'zod';
-import { readStory } from './project-story';
+import { maxFeatureImages, readStory } from './project-story';
 import * as schemas from './validations';
 
 export const ENTITY_SCHEMAS: Record<string, ZodTypeAny> = {
@@ -72,6 +72,10 @@ export function entityProblems(entitySlug: string, item: any, others: any[] = []
 
   if (entitySlug === 'experiences' && !item.endDate && !item.isCurrent) {
     problems.push('End date: fill it in, or tick "I currently work here"');
+  }
+  const featureCount = item.story?.features?.length ?? 0;
+  if (entitySlug === 'projects' && !item.story?.isMobileApp && featureCount > maxFeatureImages({})) {
+    problems.push(`Features: only mobile app projects can have more than ${maxFeatureImages({})} images`);
   }
   if (item.endDate && item.startDate && item.endDate < item.startDate) {
     problems.push('End date: must be after the start date');

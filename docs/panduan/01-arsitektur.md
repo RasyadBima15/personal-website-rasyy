@@ -39,7 +39,7 @@ src/
     admin/             dashboard, login, profile, statistics, expertise, settings, [entity]
     api/               auth, sign-upload, media, revalidate
   actions/             Server Actions (tulis ke database)
-  components/public/   hero, navbar, pencarian, skill filter, galeri gambar, lightbox, kolase cerita proyek, animasi, AI matcher
+  components/public/   hero, navbar, pencarian, skill filter, galeri gambar, lightbox, kolase cerita proyek, deretan screenshot aplikasi mobile, animasi, AI matcher
   components/admin/    sidebar, uploader, kolom gambar, kolom Markdown, kolom cerita proyek, pengatur fokus gambar, combobox, dialog konfirmasi, pesan status
   components/          markdown-content.tsx (dipakai halaman proyek dan pratinjau admin)
   db/                  schema.ts, index.ts (koneksi), seed.ts

@@ -67,7 +67,8 @@ Isi `story` (diatur di `lib/project-story.ts`, semuanya opsional):
 | `researchQuestion` | 300 karakter | Pertanyaan riset |
 | `researchScope`, `researchMethod`, `researchFinding` | 400 karakter | Batasan, metode, dan temuan. Setiap baris tampil sebagai satu poin di halaman proyek |
 | `mainScreen`, `result`, `architecture` | 1 gambar | Gambar utama, bukti hasil, diagram |
-| `features` | 3 gambar | Gambar fitur |
+| `features` | 3 gambar, atau 8 kalau `isMobileApp` | Gambar fitur |
+| `isMobileApp` | ya atau tidak | Menampilkan gambar dalam satu deretan di bawah teks. Bawaannya tidak |
 
 Tiap gambar berisi `url`, `caption` (160 karakter), `width`, `height`, dan `focus` (`x` dan `y` dalam persen, bagian yang tetap terlihat saat dipotong).
 
