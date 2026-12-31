@@ -60,8 +60,8 @@ export function ScreenshotRow({ images: given, alt }: { images: StoryImage[]; al
         )}
       </div>
 
-      {/* On phones the row runs to the screen edges, so a cut-off image shows there is more. The scrollbar keeps the page margin. */}
-      <div ref={row} onScroll={update} className="-mx-6 px-6 scroll-px-6 sm:mx-0 sm:px-0 sm:scroll-px-0 overflow-x-auto snap-x pb-6 [&::-webkit-scrollbar-track]:mx-6 sm:[&::-webkit-scrollbar-track]:mx-0">
+      {/* Rounded, so an image that is cut off at the page margin keeps soft corners */}
+      <div ref={row} onScroll={update} className="overflow-x-auto snap-x rounded-2xl pb-6">
         <div ref={content} className="flex w-max gap-4 items-start">
           {images.map((image, index) => (
             <figure key={image.url} className="w-min snap-start space-y-2.5 text-center">
