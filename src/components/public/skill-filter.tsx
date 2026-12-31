@@ -228,7 +228,7 @@ export function SkillFilter({
                 )}
                 <div className="absolute top-4 left-4">
                   <span className="px-3 py-1 rounded-full bg-white/90 backdrop-blur-sm border border-border text-[11px] font-mono font-bold text-brand-dark shadow-sm">
-                    PROJ / 0{idx + 1}
+                    PROJ / {String(idx + 1).padStart(2, '0')}
                   </span>
                 </div>
               </div>
