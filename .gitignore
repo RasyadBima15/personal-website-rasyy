@@ -38,3 +38,6 @@ next-env.d.ts
 
 # images waiting to be uploaded through the MCP server
 /images-to-upload/
+
+.vercel
+.env*
